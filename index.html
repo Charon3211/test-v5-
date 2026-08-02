@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth min-h-screen antialiased">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport optimization for mobile to prevent unwanted scaling during interactions -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Premium minimalist training matrix and fitness tracker with advanced kinetic animations.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>JIHAN'S GYM | Training Matrix OS</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    screens: { 'xs': '400px' },
+                    colors: {
+                        stark: '#ffffff',
+                        darkbg: '#000000',
+                        cardbg: '#0c0c0c',
+                        surface: '#0f0f0f',
+                        brand: { 400: '#a1a1aa', 500: '#71717a', 600: '#52525b' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        oswald: ['Oswald', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'matrix-glow': 'matrixGlow 4s ease-in-out infinite alternate',
+                        'slide-in-right': 'slideInRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-in-left': 'slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'shimmer-slide': 'shimmerSlide 2s infinite linear'
+                    },
+                    keyframes: {
+                        /* Optimized: Using translate3d for GPU hardware acceleration */
+                        float: {
+                            '0%, 100%': { transform: 'translate3d(0, 0, 0)' },
+                            '50%': { transform: 'translate3d(0, -10px, 0)' },
+                        },
+                        matrixGlow: {
+                            '0%': { opacity: '0.6' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translate3d(30px, 0, 0)' },
+                            '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' }
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translate3d(-30px, 0, 0)' },
+                            '100%': { opacity: '1', transform: 'translate3d(0, 0, 0)' }
+                        },
+                        shimmerSlide: {
+                            '0%': { transform: 'translate3d(-100%, 0, 0)' },
+                            '100%': { transform: 'translate3d(100%, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-bg: rgba(15, 15, 15, 0.65);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Noise Texture */
+        .bg-noise {
+            position: fixed; inset: 0; z-index: -1; opacity: 0.04; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            will-change: opacity;
+        }
+
+        /* Accessibility Utilities */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+        *:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; border-radius: 4px; transition: outline-color 0.2s ease; }
+        
+        /* Typography & Glows */
+        .glow-stark { box-shadow: 0 0 25px rgba(255, 255, 255, 0.15), inset 0 0 15px rgba(255, 255, 255, 0.05); }
+        .glow-text { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); will-change: text-shadow; }
+        
+        /* Premium Glassmorphism & Hover Kinetic Depth */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+            will-change: transform;
+        }
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(20, 20, 20, 0.8);
+            transform: translate3d(0, -3px, 0);
+            box-shadow: 0 15px 35px 0 rgba(0, 0, 0, 0.5), 0 0 15px rgba(255, 255, 255, 0.03);
+        }
+        .glass-panel-strong {
+            background: linear-gradient(145deg, rgba(22, 22, 22, 0.9), rgba(10, 10, 10, 0.95));
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scrollbars */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .no-select { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+        
+        /* Interaction States */
+        .exercise-card { 
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+            position: relative;
+            overflow: hidden;
+            will-change: transform, border-color;
+        }
+        /* Optimized Shimmer hover effect using translate3d */
+        .exercise-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
+            transform: translate3d(-100%, 0, 0);
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform;
+            pointer-events: none;
+        }
+        .exercise-card:hover::after { transform: translate3d(100%, 0, 0); }
+        .exercise-card:hover {
+            transform: translate3d(4px, 0, 0);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .exercise-card-expanded { background: rgba(30, 30, 30, 0.6); border-color: rgba(255,255,255,0.3); }
+        .btn-press { transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
+        .btn-press:active { transform: scale(0.94); }
+        
+        /* Enhanced Dynamic Animations using translate3d and opacity for GPU optimization */
+        .fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; will-change: transform, opacity; opacity: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+        
+        .pop-in { animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; will-change: transform, opacity; }
+        @keyframes popIn { from { opacity: 0; transform: translate3d(-50%, -45%, 0) scale(0.9); } to { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(1); } }
+        
+        /* Optimized pulse-ring avoiding layout triggers by animating scale on pseudo-element */
+        .pulse-ring { position: relative; }
+        .pulse-ring::before {
+            content: ''; position: absolute; inset: -4px; border-radius: inherit;
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+            animation: pulseRing 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            will-change: transform, opacity;
+            pointer-events: none;
+        }
+        @keyframes pulseRing { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+        
+        /* Ambient Floating Orbs - optimized with 3d transforms */
+        .ambient-orb { animation: floatOrb 18s ease-in-out infinite alternate; will-change: transform; }
+        .ambient-orb-delayed { animation: floatOrbReverse 22s ease-in-out infinite alternate; will-change: transform; }
+        @keyframes floatOrb { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(70px, 80px, 0) scale(1.15); } }
+        @keyframes floatOrbReverse { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(-80px, -70px, 0) scale(1.2); } }
+
+        .strikethrough { text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.4); opacity: 0.6; transition: opacity 0.3s ease; }
+        
+        /* Form Inputs */
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+        
+        /* Toasts - Optimized with translate3d */
+        .toast { animation: toastSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform, opacity; }
+        .toast-hide { opacity: 0 !important; transform: translate3d(-50%, 20px, 0) !important; }
+        @keyframes toastSlide { from { transform: translate3d(-50%, 40px, 0); opacity: 0; } to { transform: translate3d(-50%, 0, 0); opacity: 1; } }
+
+        /* Glitch Effect - Hardware acceleration for the clip-path is limited, but transform/opacity helps */
+        .glitch-wrapper { position: relative; will-change: transform; }
+        .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8; will-change: clip-path; }
+        .glitch-text::before { left: 2px; text-shadow: -1px 0 red; animation: glitch-anim-1 2.5s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -2px; text-shadow: -1px 0 blue; animation: glitch-anim-2 3.5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim-1 { 0% { clip-path: inset(20% 0 80% 0); } 20% { clip-path: inset(60% 0 10% 0); } 40% { clip-path: inset(40% 0 50% 0); } 60% { clip-path: inset(80% 0 5% 0); } 80% { clip-path: inset(10% 0 70% 0); } 100% { clip-path: inset(30% 0 20% 0); } }
+        @keyframes glitch-anim-2 { 0% { clip-path: inset(10% 0 60% 0); } 20% { clip-path: inset(30% 0 20% 0); } 40% { clip-path: inset(70% 0 10% 0); } 60% { clip-path: inset(20% 0 50% 0); } 80% { clip-path: inset(90% 0 5% 0); } 100% { clip-path: inset(40% 0 30% 0); } }
+
+        /* Dynamic Transition Helper */
+        .matrix-transition {
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        /* Accessibility: Strict Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, ::before, ::after { 
+                animation-duration: 0.01ms !important; 
+                animation-iteration-count: 1 !important; 
+                transition-duration: 0.01ms !important; 
+                scroll-behavior: auto !important; 
+            }
+        }
+    </style>
+</head>
+<body class="no-scrollbar min-h-screen flex flex-col bg-black selection:bg-zinc-700 selection:text-white">
+
+    <div class="bg-noise"></div>
+    <div aria-live="polite" id="a11y-announcer" class="sr-only"></div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center font-mono text-white transition-opacity duration-700 pointer-events-none">
+        <div class="w-full max-w-sm px-8 flex flex-col items-center text-center gap-8">
+            <div class="relative w-24 h-24 flex items-center justify-center will-change-transform">
+                <div class="absolute inset-0 rounded-full border border-white/10 animate-[spin_3s_linear_infinite]"></div>
+                <div class="absolute inset-2 rounded-full border-t-2 border-white/60 animate-[spin_1.5s_linear_infinite_reverse]"></div>
+                <div class="absolute inset-4 rounded-full border border-dashed border-white/30 animate-[spin_5s_linear_infinite]"></div>
+                <i class="fa-solid fa-bolt text-3xl text-white glow-text animate-pulse"></i>
+            </div>
+            <div class="w-full">
+                <h1 class="font-oswald text-5xl font-black uppercase tracking-widest mb-2 glitch-wrapper glitch-text" data-text="JIHAN'S OS">JIHAN'S OS</h1>
+                <p class="text-xs text-zinc-500 tracking-[0.3em] uppercase font-bold mb-6">Kinetic Matrix Environment / V.4.2</p>
+                <div class="text-left w-full space-y-1.5 mb-6 h-16 font-mono">
+                    <p id="boot-log-1" class="text-[10px] uppercase text-zinc-600 tracking-widest opacity-0 transition-opacity duration-300">> Allocating cybernetic memory...</p>
+                    <p id="boot-log-2" class="text-[10px] uppercase text-zinc-400 tracking-widest opacity-0 transition-opacity duration-300">> Calibrating kinetic feedback nodes...</p>
+                    <p id="boot-log-3" class="text-[10px] uppercase text-white tracking-widest opacity-0 transition-opacity duration-300 glow-text">> System link established.</p>
+                </div>
+                <!-- Boot Progress optimized replacing width with transform: scaleX -->
+                <div class="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden relative border border-white/5">
+                    <div id="boot-progress" class="absolute top-0 left-0 h-full bg-white w-full origin-left scale-x-0 transition-transform duration-200 ease-out rounded-full shadow-[0_0_20px_rgba(255,255,255,0.9)] will-change-transform"></div>
+                </div>
+                <div class="flex justify-between w-full mt-3 text-[10px] text-zinc-500 font-bold uppercase tracking-[0.2em]">
+                    <span>Boot Sequence</span>
+                    <span id="boot-percent" class="text-white">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-wrapper" class="flex flex-col min-h-screen opacity-0 transition-opacity duration-1000 ease-out will-change-[opacity]">
+        
+        <!-- Ambient Glowing Orbs -->
+        <div class="fixed top-[-10%] left-[-10%] w-[80vw] h-[80vw] md:w-[40vw] md:h-[40vw] bg-white/[0.035] rounded-full blur-[140px] pointer-events-none z-0 ambient-orb"></div>
+        <div class="fixed bottom-[-10%] right-[-10%] w-[80vw] h-[80vw] md:w-[40vw] md:h-[40vw] bg-white/[0.025] rounded-full blur-[140px] pointer-events-none z-0 ambient-orb-delayed"></div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed bottom-24 lg:bottom-12 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center pointer-events-none"></div>
+
+        <!-- Navigation Header -->
+        <nav class="sticky top-0 z-50 glass-panel border-b-0 border-white/10 px-4 md:px-6 py-3.5 no-select backdrop-blur-2xl">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <a href="#" aria-label="Home" class="btn-press w-9 h-9 rounded-full bg-white text-black flex items-center justify-center font-black text-sm hover:scale-110 hover:rotate-6 shadow-[0_0_20px_rgba(255,255,255,0.4)]">
+                        J<span class="sr-only">ihan's Gym</span>
+                    </a>
+                    <div class="hidden xs:block border-l border-white/20 pl-3">
+                        <div id="user-level-badge" class="text-[10px] font-mono text-zinc-400 uppercase tracking-widest font-bold">Lvl 1 Initiate</div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <i class="fa-solid fa-fire text-[10px] text-orange-400 animate-[pulse_2s_ease-in-out_infinite]"></i>
+                            <span id="streak-counter" class="text-xs font-oswald tracking-wide text-white">0 Day Streak</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-2 md:space-x-3">
+                    <div class="text-right border-r border-white/10 pr-3 mr-1 hidden md:block">
+                        <div id="live-time" class="font-oswald text-white text-sm md:text-lg tracking-wider font-bold leading-none timer-display">00:00 AM</div>
+                        <div id="live-date" class="text-[10px] text-zinc-400 uppercase tracking-widest mt-1 font-semibold">Syncing...</div>
+                    </div>
+                    <!-- Settings/Export -->
+                    <button onclick="toggleSettingsModal()" aria-label="Settings and Data" class="btn-press relative bg-white/5 text-white w-9 h-9 md:w-auto md:px-3.5 md:py-1.5 rounded-full border border-white/10 text-[11px] flex items-center justify-center gap-2 hover:bg-white/15 hover:scale-105 shadow-sm">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span class="hidden md:inline uppercase tracking-wider font-medium">System</span>
+                    </button>
+                    <!-- History Logs -->
+                    <button onclick="toggleLogsModal()" aria-label="Open Workout History" class="btn-press relative bg-white/5 text-white w-9 h-9 md:w-auto md:px-3.5 md:py-1.5 rounded-full border border-white/10 text-[11px] flex items-center justify-center gap-2 hover:bg-white/15 hover:scale-105 shadow-sm">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="hidden md:inline uppercase tracking-wider font-medium">Logs</span>
+                    </button>
+                    <!-- Report -->
+                    <button onclick="showWeeklyReport(false)" aria-label="Open Analytics" class="btn-press relative bg-white/5 text-white w-9 h-9 md:w-auto md:px-3.5 md:py-1.5 rounded-full border border-white/10 text-[11px] flex items-center justify-center gap-2 hover:bg-white/15 hover:scale-105 shadow-sm">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span class="hidden md:inline uppercase tracking-wider font-medium">Data</span>
+                    </button>
+                    <!-- Timer -->
+                    <button onclick="toggleTimerModal()" aria-label="Open Rest Timer" class="btn-press relative bg-white text-black w-9 h-9 md:w-auto md:px-4 md:py-1.5 rounded-full border border-transparent text-[11px] flex items-center justify-center gap-2 hover:bg-zinc-200 hover:scale-105 shadow-[0_0_20px_rgba(255,255,255,0.5)] pulse-ring">
+                        <i class="fa-solid fa-stopwatch relative z-10"></i>
+                        <span class="hidden md:inline uppercase tracking-wider font-bold relative z-10">Timer</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dynamic Header Section -->
+        <header class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-10 pb-6 w-full no-select flex flex-col lg:flex-row justify-between items-center gap-8">
+            <div class="text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-4 backdrop-blur-md shadow-inner transition-colors hover:bg-white/10">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="current-month-badge" class="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-300">Loading...</span>
+                </div>
+                <h1 class="font-oswald text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tighter text-white mb-2 leading-none drop-shadow-2xl">
+                    MATRIX <span class="text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-zinc-400 to-zinc-600 animate-pulse">HUD</span>
+                </h1>
+                <p class="text-zinc-400 text-xs md:text-sm font-mono tracking-wide mt-2">Optimize performance. Track progression. Evolve with kinetic energy.</p>
+            </div>
+            
+            <!-- Global Stats Grid -->
+            <div class="grid grid-cols-2 gap-3 md:gap-4 w-full lg:w-auto min-w-[300px]">
+                <div class="glass-panel p-4 rounded-2xl border-l-2 border-white group relative overflow-hidden transition-all duration-300 hover:border-l-4">
+                    <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-500 will-change-transform"><i class="fa-solid fa-dumbbell text-6xl"></i></div>
+                    <span class="text-[9px] uppercase text-zinc-400 tracking-[0.2em] font-bold">System Status</span>
+                    <div id="jihan-day-status" class="text-lg md:text-xl font-oswald text-white mt-1 truncate flex items-center gap-2">
+                        Analyzing...
+                    </div>
+                </div>
+                <div class="glass-panel p-4 rounded-2xl border-l-2 border-zinc-600 relative overflow-hidden group transition-all duration-300 hover:border-l-4 hover:border-white">
+                    <div class="absolute -right-4 -bottom-4 opacity-10 group-hover:scale-110 transition-transform duration-500 will-change-transform"><i class="fa-solid fa-calendar-check text-6xl"></i></div>
+                    <span class="text-[9px] uppercase text-zinc-400 tracking-[0.2em] font-bold">Weekly Load</span>
+                    <div class="flex items-end gap-2 mt-1">
+                        <span id="weekly-load" class="text-lg md:text-xl font-oswald text-white leading-none transition-all">0/6</span>
+                        <span class="text-xs text-zinc-500 font-mono mb-0.5">Days</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main id="program" class="relative z-10 max-w-7xl w-full mx-auto px-4 md:px-6 py-2 flex-grow pb-32 lg:pb-16">
+            <!-- HUD Progress -->
+            <div class="glass-panel p-4 md:p-5 rounded-2xl mb-8 no-select hover:shadow-lg transition-shadow">
+                <div class="flex justify-between items-end mb-3">
+                    <div>
+                        <h2 class="text-[10px] md:text-xs uppercase tracking-[0.2em] text-zinc-400 font-bold mb-1">Session Completion Matrix</h2>
+                        <div class="flex items-center gap-2">
+                            <span id="completion-percentage" class="text-2xl md:text-3xl font-bold text-white font-oswald tracking-tight leading-none transition-colors duration-300">0%</span>
+                            <span id="completion-label" class="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-1 transition-colors duration-300">Active</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase text-zinc-500 tracking-widest font-bold">Total XP</span>
+                        <div id="total-xp-display" class="font-mono text-white text-sm mt-1 transition-all duration-300">0</div>
+                    </div>
+                </div>
+                <!-- Optimized Progress Bar via scaleX -->
+                <div class="w-full bg-black/60 h-2 md:h-2.5 rounded-full overflow-hidden border border-white/10 p-0.5 relative">
+                    <div id="completion-bar" class="bg-white h-full w-full origin-left scale-x-0 transition-transform duration-1000 cubic-bezier(0.16, 1, 0.3, 1) rounded-full shadow-[0_0_20px_rgba(255,255,255,0.9)] relative will-change-transform">
+                        <!-- Shimmer implemented with optimized keyframes -->
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shimmer-slide opacity-50"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Swipeable Container wrapper for mobile gestures -->
+            <div id="swipe-container" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start touch-pan-y">
+                <!-- Sidebar / Calendar Nodes -->
+                <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-3 no-select">
+                    <div class="mb-2 hidden lg:flex justify-between items-center">
+                        <h3 class="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400 font-bold"><i class="fa-solid fa-network-wired mr-2"></i>Nodes</h3>
+                    </div>
+                    <div class="flex lg:flex-col gap-3 overflow-x-auto pt-1 pb-4 lg:py-0 no-scrollbar snap-x snap-mandatory -mx-4 px-4 lg:mx-0 lg:px-0 scroll-smooth" id="day-tabs-container">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Content Panel -->
+                <div class="lg:col-span-8 min-h-[450px] relative matrix-transition" id="workout-content-area">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Mobile Floating Action Bar -->
+        <nav class="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm glass-panel-strong rounded-full px-4 py-2.5 shadow-2xl flex justify-between items-center border border-white/25 pb-[env(safe-area-inset-bottom)] no-select backdrop-blur-2xl">
+            <button onclick="navigateDay(-1)" aria-label="Previous Day" class="btn-press w-10 h-10 flex items-center justify-center text-zinc-400 hover:text-white rounded-full hover:bg-white/10 transition-colors">
+                <i class="fa-solid fa-chevron-left text-sm"></i>
+            </button>
+            <button onclick="scrollToActiveDay()" aria-label="Scroll to Active Day" class="btn-press flex flex-col items-center justify-center text-white px-6 hover:opacity-80 transition-opacity">
+                <div class="text-[10px] uppercase tracking-widest font-bold font-mono opacity-60 mb-0.5">Target</div>
+                <div class="text-sm font-oswald tracking-wider"><i class="fa-solid fa-crosshairs text-xs mr-1 text-emerald-400"></i> FOCUS</div>
+            </button>
+            <button onclick="navigateDay(1)" aria-label="Next Day" class="btn-press w-10 h-10 flex items-center justify-center text-zinc-400 hover:text-white rounded-full hover:bg-white/10 transition-colors">
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+        </nav>
+
+        <!-- MODALS -->
+        
+        <!-- Settings / Export Modal -->
+        <dialog id="settings-modal" class="fixed inset-0 z-[70] hidden w-full h-full bg-transparent p-0 m-0 no-select" aria-labelledby="settings-title">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="toggleSettingsModal()"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] md:w-[450px] glass-panel-strong rounded-3xl p-6 md:p-8 pop-in shadow-2xl flex flex-col will-change-transform">
+                <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4">
+                    <h3 id="settings-title" class="font-oswald text-2xl font-bold uppercase tracking-wide text-white"><i class="fa-solid fa-sliders text-zinc-400 mr-2"></i>System Setup</h3>
+                    <button onclick="toggleSettingsModal()" class="text-zinc-400 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full bg-white/5 btn-press"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                        <h4 class="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-3">Data Management</h4>
+                        <button onclick="exportDataCSV()" class="btn-press w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 mb-3 shadow-sm">
+                            <i class="fa-solid fa-file-csv"></i> Export Logs to CSV
+                        </button>
+                        <button onclick="clearWorkoutHistory()" class="btn-press w-full py-3 rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs font-bold uppercase tracking-wider transition-all">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Wipe All Data
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/5 flex items-center justify-between transition-colors hover:bg-white/10 cursor-default">
+                        <div>
+                            <h4 class="text-sm font-bold text-white tracking-wide">Offline Ready</h4>
+                            <p class="text-[10px] text-zinc-400 mt-1">App caches locally for gym use.</p>
+                        </div>
+                        <i class="fa-solid fa-wifi text-emerald-400 text-xl animate-pulse"></i>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Workout Logs Modal -->
+        <dialog id="logs-modal" class="fixed inset-0 z-[70] hidden w-full h-full bg-transparent p-0 m-0 no-select" aria-labelledby="logs-title">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="toggleLogsModal()"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] md:w-[550px] glass-panel-strong rounded-3xl p-6 md:p-8 pop-in shadow-2xl h-[80vh] flex flex-col will-change-transform">
+                <div class="flex justify-between items-center mb-6 border-b border-white/10 pb-4 shrink-0">
+                    <div>
+                        <h3 id="logs-title" class="font-oswald text-2xl font-bold uppercase tracking-wide text-white"><i class="fa-solid fa-server text-zinc-400 mr-2"></i>Activity Archive</h3>
+                        <p class="text-[10px] text-zinc-400 tracking-widest uppercase mt-1">Total Executed Days: <strong id="total-days-count" class="text-white transition-all">0</strong></p>
+                    </div>
+                    <button onclick="toggleLogsModal()" class="text-zinc-400 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full bg-white/5 btn-press"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                
+                <div id="logs-list-container" class="overflow-y-auto space-y-3 pr-2 flex-1 no-scrollbar rounded-xl scroll-smooth">
+                    <!-- Logs Injected -->
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Weekly Report Modal -->
+        <dialog id="weekly-report-modal" class="fixed inset-0 z-[70] hidden w-full h-full bg-transparent p-0 m-0 no-select" aria-labelledby="report-title">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="closeWeeklyReport()"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] md:w-[600px] glass-panel-strong rounded-3xl p-6 md:p-8 text-center pop-in shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar will-change-transform">
+                
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-white flex items-center justify-center mb-5 shadow-[0_0_30px_rgba(255,255,255,0.4)] transform rotate-3 hover:rotate-6 transition-transform duration-300">
+                    <i class="fa-solid fa-chart-column text-black text-2xl -rotate-3"></i>
+                </div>
+                
+                <h3 id="report-title" class="font-oswald text-3xl font-black uppercase tracking-widest text-white mb-2">Analytics Engine</h3>
+                <p class="text-xs text-zinc-400 tracking-widest uppercase font-mono mb-6">Performance Review</p>
+                
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10 transition-colors hover:bg-white/10 cursor-default">
+                        <span class="text-[10px] uppercase text-zinc-400 tracking-widest font-bold">Efficiency</span>
+                        <div id="report-score" class="font-oswald text-4xl text-white mt-1 leading-none transition-all duration-500">0%</div>
+                    </div>
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10 transition-colors hover:bg-white/10 cursor-default">
+                        <span class="text-[10px] uppercase text-zinc-400 tracking-widest font-bold">Volume Nodes</span>
+                        <div id="report-days" class="font-oswald text-4xl text-white mt-1 leading-none transition-all duration-500">0/0</div>
+                    </div>
+                </div>
+
+                <!-- Canvas for Chart.js -->
+                <div class="w-full h-40 bg-black/30 rounded-2xl border border-white/5 p-4 mb-6 relative">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+                
+                <div class="bg-gradient-to-r from-zinc-900 to-black rounded-2xl p-4 border-l-4 border-white mb-6 text-left shadow-inner transition-colors">
+                    <p id="report-feedback" class="text-sm text-zinc-300 font-medium leading-relaxed italic">Analyzing data stream...</p>
+                </div>
+                
+                <button onclick="closeWeeklyReport()" class="btn-press w-full py-4 rounded-xl bg-white text-black font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]">Close Dashboard</button>
+            </div>
+        </dialog>
+
+        <!-- Advanced Timer Modal -->
+        <dialog id="timer-modal" class="fixed inset-0 z-[80] hidden w-full h-full bg-transparent p-0 m-0 no-select" aria-labelledby="timer-title">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="toggleTimerModal()"></div>
+            <div class="absolute bottom-0 left-0 right-0 md:top-1/2 md:left-1/2 md:bottom-auto md:-translate-x-1/2 md:-translate-y-1/2 md:w-[420px] glass-panel-strong rounded-t-3xl md:rounded-3xl p-6 md:p-8 border-t border-white/10 md:border md:border-white/20 pop-in shadow-2xl will-change-transform">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="timer-title" class="font-oswald text-xl uppercase tracking-widest text-white"><i class="fa-solid fa-stopwatch-20 mr-2 text-zinc-400"></i>Recovery Protocol</h3>
+                    <button onclick="toggleTimerModal()" aria-label="Close Timer" class="text-zinc-400 hover:text-white transition-colors bg-white/5 w-8 h-8 rounded-full flex items-center justify-center btn-press"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                
+                <div class="text-center py-6 relative">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border border-white/5 pointer-events-none animate-pulse"></div>
+                    
+                    <div id="timer-display" class="font-mono text-7xl font-black text-white timer-display tracking-tighter glow-text leading-none transition-all duration-200">00:00</div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full mt-4 border border-white/10">
+                        <span id="timer-badge" class="w-2 h-2 rounded-full bg-zinc-500 transition-colors duration-300"></span>
+                        <span id="timer-status" class="text-zinc-300 text-[10px] uppercase tracking-[0.2em] font-bold">Standby</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-4 gap-2 mt-4">
+                    <button onclick="setTimer(30)" class="btn-press py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider hover:bg-white/15 transition-all">30s</button>
+                    <button onclick="setTimer(60)" class="btn-press py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider hover:bg-white/15 transition-all">60s</button>
+                    <button onclick="setTimer(90)" class="btn-press py-2 rounded-xl bg-white/10 border border-white/30 text-[10px] font-bold uppercase tracking-wider hover:bg-white/20 transition-all text-white shadow-sm">90s</button>
+                    <button onclick="setTimer(180)" class="btn-press py-2 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-wider hover:bg-white/15 transition-all">3m</button>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button onclick="toggleTimer()" id="timer-toggle-btn" class="btn-press flex-1 py-4 rounded-xl bg-white text-black font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all shadow-[0_5px_15px_rgba(255,255,255,0.3)]">Start Sequence</button>
+                    <button onclick="resetTimer()" aria-label="Reset Timer" class="btn-press px-5 py-4 rounded-xl bg-white/10 border border-white/10 text-white font-bold hover:bg-white/20 transition-all"><i class="fa-solid fa-rotate-left"></i></button>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- Notes Modal -->
+        <dialog id="notes-modal" class="fixed inset-0 z-[80] hidden w-full h-full bg-transparent p-0 m-0 no-select" aria-labelledby="notes-title">
+            <div class="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity" onclick="closeNotesModal()"></div>
+            <div class="absolute bottom-0 left-0 right-0 md:top-1/2 md:left-1/2 md:bottom-auto md:-translate-x-1/2 md:-translate-y-1/2 md:w-[500px] glass-panel-strong rounded-t-3xl md:rounded-3xl p-6 md:p-8 border-t border-white/10 md:border pop-in shadow-2xl will-change-transform">
+                <div class="flex justify-between items-center mb-5">
+                    <h3 id="notes-title" class="font-oswald text-xl uppercase tracking-widest text-white"><i class="fa-solid fa-pen-nib mr-2 text-zinc-400"></i>Session Logs</h3>
+                    <button onclick="closeNotesModal()" aria-label="Close Notes" class="text-zinc-400 hover:text-white transition-colors bg-white/5 w-8 h-8 rounded-full flex items-center justify-center btn-press"><i class="fa-solid fa-xmark text-sm"></i></button>
+                </div>
+                <textarea id="notes-textarea" class="w-full h-40 bg-black/40 border border-white/10 rounded-2xl p-4 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white/40 focus:ring-1 focus:ring-white/40 resize-none transition-all shadow-inner font-mono" placeholder="Document form cues, energy levels, variations..."></textarea>
+                <button onclick="saveNotes()" class="btn-press w-full mt-4 py-4 rounded-xl bg-white text-black font-black uppercase text-xs tracking-[0.2em] hover:bg-zinc-200 transition-all shadow-[0_5px_15px_rgba(255,255,255,0.3)]">Commit Notes</button>
+            </div>
+        </dialog>
+
+        <footer class="relative z-10 border-t border-white/5 bg-transparent py-10 mt-12 text-center w-full no-select backdrop-blur-sm hidden md:block">
+            <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                <h2 class="font-oswald text-lg tracking-[0.2em] text-zinc-500">JIHAN'S <span class="text-white">GYM</span></h2>
+                <div class="text-[9px] text-zinc-600 uppercase tracking-widest font-mono">
+                    System V.4.2 &copy; 2026. Kinetic Matrix Architecture.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== DATA ARCHITECTURE ====================
+        const workoutData = [
+            { id: "sun", dayNumber: 1, dayName: "Sunday", focus: "Cardio", subFocus: "Active Recovery", type: "workout", exercises: [
+                { name: "Steady-State Cardio (Treadmill, Bike)", sets: "1", reps: "20–35m" },
+                { name: "Core & Mobility (Planks, Stretching)", sets: "1", reps: "10m" }
+            ]},
+            { id: "mon", dayNumber: 2, dayName: "Monday", focus: "Chest + Triceps", subFocus: "Wide Shoulders / V-Taper", type: "workout", exercises: [
+                { name: "Incline Barbell Bench Press", sets: "4", reps: "6–8" },
+                { name: "Flat DB Press", sets: "3", reps: "8–10" },
+                { name: "Weighted Dips (Chest)", sets: "3", reps: "8–10" },
+                { name: "Cable Fly (Mid-to-low)", sets: "3", reps: "12–15" },
+                { name: "Close-Grip Bench Press", sets: "3", reps: "6–8" },
+                { name: "Overhead Triceps Extension", sets: "3", reps: "10–12" },
+                { name: "Cable Pushdown", sets: "3", reps: "12–15" }
+            ]},
+            { id: "tue", dayNumber: 3, dayName: "Tuesday", focus: "Back + Biceps", subFocus: "Heavy Pull Focus", type: "workout", exercises: [
+                { name: "Weighted Pull-Ups", sets: "4", reps: "6–8" },
+                { name: "Barbell Deadlift / Rack Pull", sets: "3", reps: "4–6" },
+                { name: "Chest-Supported T-Bar Row", sets: "3", reps: "8–10" },
+                { name: "One-Arm DB Row", sets: "3", reps: "8–10/side" },
+                { name: "Lat Pulldown (Med-Wide)", sets: "3", reps: "10–12" },
+                { name: "EZ-Bar Curl", sets: "3", reps: "8–10" },
+                { name: "Incline DB Curl", sets: "3", reps: "10–12" }
+            ]},
+            { id: "wed", dayNumber: 4, dayName: "Wednesday", focus: "Legs + Abs", subFocus: "Lower Body Development", type: "workout", exercises: [
+                { name: "Back Squat", sets: "4", reps: "6–8" },
+                { name: "Romanian Deadlift", sets: "3", reps: "6–8" },
+                { name: "Leg Press", sets: "3", reps: "10–12" },
+                { name: "Leg Curl", sets: "3", reps: "10–12" },
+                { name: "Leg Extension", sets: "3", reps: "12–15" },
+                { name: "Standing Calf Raise", sets: "4", reps: "10–15" },
+                { name: "Hanging Leg Raise", sets: "3", reps: "10–15" }
+            ]},
+            { id: "thu", dayNumber: 5, dayName: "Thursday", focus: "Shoulders", subFocus: "Delts & Width Specialization", type: "workout", exercises: [
+                { name: "Seated DB Overhead Press", sets: "4", reps: "6–8" },
+                { name: "Cable Lateral Raise", sets: "4", reps: "12–20" },
+                { name: "Leaning Cable Lateral Raise", sets: "3", reps: "15–20" },
+                { name: "Rear Delt Cable Fly", sets: "4", reps: "12–20" },
+                { name: "Face Pulls", sets: "3", reps: "15–20" }
+            ]},
+            { id: "fri", dayNumber: 6, dayName: "Friday", focus: "Rest", subFocus: "Full System Restoration", type: "rest", exercises: [] },
+            { id: "sat", dayNumber: 7, dayName: "Saturday", focus: "Arms", subFocus: "Biceps & Triceps Volume", type: "workout", exercises: [
+                { name: "Cable Curl", sets: "3", reps: "8–10" },
+                { name: "Spider Curl", sets: "3", reps: "10–12" },
+                { name: "Hammer Curl", sets: "3", reps: "10–12" },
+                { name: "Close-Grip Bench", sets: "3", reps: "6–8" },
+                { name: "Overhead DB Extension", sets: "3", reps: "10–12" },
+                { name: "Rope Pushdown", sets: "3", reps: "12–15" }
+            ]}
+        ];
+
+        const finisherPool = [
+            "100 Push-ups For Time",
+            "1 Mile Outdoor Run",
+            "50 Burpees Challenge",
+            "15 Min Stairmaster Burn",
+            "Max Time Dead Hang x3",
+            "100 Bodyweight Squats",
+            "3 Min Continuous Plank"
+        ];
+
+        const daysMap = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+        // ==================== STATE ENGINE ====================
+        const STORAGE_KEY = 'jihan_gym_os_v4_data';
+        
+        let state = {
+            activeDayId: daysMap[new Date().getDay()],
+            weekId: null,
+            completed: {}, 
+            notes: {},
+            finishers: {},
+            sessionTimes: {},
+            historyLogs: [], 
+            xp: 0,
+            streak: 0,
+            lastLoginDate: null
+        };
+
+        let chartInstance = null;
+        let timerInterval = null;
+        let timerSeconds = 0;
+        let timerTarget = 90;
+        let timerRunning = false;
+        let expandedExerciseIndex = -1;
+
+        // Mobile Swipe Management 
+        let touchStartX = 0, touchEndX = 0;
+
+        function announce(msg) {
+            document.getElementById('a11y-announcer').innerText = msg;
+        }
+
+        // ==================== BOOT & STORAGE ====================
+        function getSystemWeekId(date = new Date()) {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - d.getDay()); 
+            return d.getTime();
+        }
+        
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function calculateStreak(todayStr) {
+            if(!state.lastLoginDate) return 1;
+            if(state.lastLoginDate === todayStr) return state.streak;
+            
+            const last = new Date(state.lastLoginDate);
+            const today = new Date(todayStr);
+            const diffTime = Math.abs(today - last);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+            
+            if(diffDays === 1) return state.streak + 1;
+            return 1;
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                const currentWeekId = getSystemWeekId();
+                const todayStr = getTodayStr();
+
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                    
+                    state.streak = calculateStreak(todayStr);
+                    state.lastLoginDate = todayStr;
+
+                    if (state.weekId && state.weekId !== currentWeekId) {
+                        state.completed = {};
+                        state.finishers = {};
+                        state.sessionTimes = {};
+                        state.weekId = currentWeekId;
+                        setTimeout(() => showWeeklyReport(true), 3000);
+                    }
+                } else {
+                    state.weekId = currentWeekId;
+                    state.lastLoginDate = todayStr;
+                    state.streak = 1;
+                }
+            } catch (e) {
+                console.error('Storage corrupt, initiating fresh boot.', e);
+                state.weekId = getSystemWeekId();
+            }
+            saveData();
+            updateLevelDisplay();
+        }
+
+        function saveData() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } 
+            catch(e) { console.warn('Save failed'); }
+        }
+
+        function runBootSequence() {
+            if(sessionStorage.getItem('jihanAppBootedV4')) {
+                document.getElementById('loading-screen').style.display = 'none';
+                document.getElementById('app-wrapper').style.opacity = '1';
+                initializeApp();
+                return;
+            }
+
+            const bootProgress = document.getElementById('boot-progress');
+            const bootPercent = document.getElementById('boot-percent');
+            let progress = 0;
+            
+            loadData();
+            runClockEngine();
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 15) + 5;
+                if (progress >= 100) progress = 100;
+                
+                // Using transform scaleX instead of layout-triggering width
+                bootProgress.style.transform = `scaleX(${progress / 100})`;
+                bootPercent.innerText = `${progress}%`;
+
+                if (progress > 20) document.getElementById('boot-log-1').style.opacity = '1';
+                if (progress > 60) document.getElementById('boot-log-2').style.opacity = '1';
+                if (progress > 90) document.getElementById('boot-log-3').style.opacity = '1';
+                
+                if (progress === 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        const loader = document.getElementById('loading-screen');
+                        loader.style.opacity = '0';
+                        document.getElementById('app-wrapper').style.opacity = '1';
+                        
+                        setTimeout(() => {
+                            loader.style.display = 'none';
+                            sessionStorage.setItem('jihanAppBootedV4', 'true');
+                            initializeApp();
+                        }, 700);
+                    }, 500);
+                }
+            }, 60);
+        }
+
+        function initializeApp() {
+            renderTabs();
+            renderActiveContent();
+            setInterval(runClockEngine, 1000);
+            updateLevelDisplay();
+            initSwipeListeners();
+        }
+
+        // Swipe Handling Logic
+        function initSwipeListeners() {
+            const container = document.getElementById('swipe-container');
+            if(!container) return;
+
+            container.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            container.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipeGesture();
+            }, { passive: true });
+        }
+
+        function handleSwipeGesture() {
+            const threshold = 60; 
+            // Only trigger if swipe distance exceeds threshold
+            if (touchEndX < touchStartX - threshold) {
+                navigateDay(1); // Swipe left -> Next day
+            }
+            if (touchEndX > touchStartX + threshold) {
+                navigateDay(-1); // Swipe right -> Previous day
+            }
+        }
+
+        // ==================== GAMIFICATION ====================
+        function addXP(amount) {
+            state.xp += amount;
+            saveData();
+            updateLevelDisplay();
+            if(amount > 0) showToast(`+${amount} XP Gained!`);
+        }
+
+        function updateLevelDisplay() {
+            const level = Math.floor(state.xp / 1000) + 1;
+            let title = "Initiate";
+            if (level >= 5) title = "Operative";
+            if (level >= 10) title = "Specialist";
+            if (level >= 25) title = "Elite Node";
+            if (level >= 50) title = "Matrix Architect";
+            
+            document.getElementById('user-level-badge').innerText = `Lvl ${level} ${title}`;
+            document.getElementById('streak-counter').innerText = `${state.streak} Day Streak`;
+            document.getElementById('total-xp-display').innerText = state.xp.toLocaleString() + ' XP';
+        }
+
+        // ==================== RENDER ENGINE ====================
+        function getComputedDate(targetDayId) {
+            const now = new Date();
+            const currentDayIndex = now.getDay(); 
+            const targetDayIndex = daysMap.indexOf(targetDayId);
+            let offset = targetDayIndex - currentDayIndex;
+
+            const date = new Date(now);
+            date.setDate(now.getDate() + offset);
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            
+            return {
+                month: months[date.getMonth()],
+                day: String(date.getDate()).padStart(2, '0'),
+                isToday: offset === 0
+            };
+        }
+
+        function runClockEngine() {
+            const now = new Date();
+            let hours = now.getHours();
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+
+            document.getElementById('live-time').innerText = `${hours}:${mins} ${ampm}`;
+            
+            const monthsFull = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('live-date').innerText = `${monthsFull[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+            document.getElementById('current-month-badge').innerText = `${monthsFull[now.getMonth()]} ${now.getFullYear()}`;
+
+            let completeCount = 0;
+            workoutData.forEach(d => {
+                if(d.type === 'workout' && state.completed[d.id] && Object.keys(state.completed[d.id]).length === d.exercises.length) completeCount++;
+            });
+            document.getElementById('weekly-load').innerText = `${completeCount}/6`;
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('day-tabs-container');
+            container.innerHTML = workoutData.map(day => {
+                const dateInfo = getComputedDate(day.id);
+                const isActive = state.activeDayId === day.id;
+                const isWorkout = day.type === 'workout';
+                
+                let isComplete = false;
+                if(isWorkout && state.completed[day.id]) {
+                    isComplete = Object.keys(state.completed[day.id]).length === day.exercises.length && day.exercises.length > 0;
+                }
+
+                let styleClasses = isActive 
+                    ? 'bg-white text-black shadow-[0_0_25px_rgba(255,255,255,0.5)] border-transparent scale-[1.02]' 
+                    : 'bg-white/5 text-zinc-500 border-white/10 hover:bg-white/10 hover:text-white hover:border-white/20';
+                
+                let indicator = '';
+                if(isComplete) indicator = `<i class="fa-solid fa-check-circle absolute top-2 right-2 text-[10px] ${isActive ? 'text-black/60' : 'text-emerald-400'} transition-colors"></i>`;
+                else if(!isWorkout) indicator = `<i class="fa-solid fa-moon absolute top-2 right-2 text-[10px] opacity-30"></i>`;
+                else if(dateInfo.isToday) indicator = `<div class="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full ${isActive ? 'bg-black' : 'bg-white'} animate-[pulse_2s_ease-in-out_infinite]"></div>`;
+
+                return `
+                    <button onclick="setActiveDay('${day.id}')" aria-pressed="${isActive}" class="btn-press relative flex lg:flex-row flex-col items-center justify-start text-left p-3 md:p-4 rounded-2xl border ${styleClasses} transition-all duration-300 min-w-[75px] snap-center shrink-0 w-[75px] lg:w-full overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <div class="flex flex-col lg:flex-row lg:items-center gap-1.5 lg:gap-4 w-full">
+                            <div class="flex flex-col items-center lg:items-start leading-none shrink-0">
+                                <span class="text-[9px] uppercase tracking-widest font-bold opacity-75">${dateInfo.month}</span>
+                                <span class="text-lg md:text-xl font-oswald tracking-tight font-bold mt-0.5">${dateInfo.day}</span>
+                            </div>
+                            <div class="hidden lg:block w-px h-8 bg-current opacity-10 shrink-0"></div>
+                            <div class="hidden lg:flex flex-col flex-grow min-w-0">
+                                <span class="font-oswald uppercase text-sm tracking-widest truncate leading-tight">${day.dayName}</span>
+                                <span class="text-[10px] uppercase tracking-[0.2em] truncate opacity-60 mt-0.5 font-bold">${day.focus}</span>
+                            </div>
+                        </div>
+                        ${indicator}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function calculateCompletionUI() {
+            let total = 0, comp = 0;
+            workoutData.forEach(d => {
+                if(d.type === 'workout') {
+                    total += d.exercises.length;
+                    if(state.completed[d.id]) comp += Object.keys(state.completed[d.id]).length;
+                }
+            });
+            const pct = total === 0 ? 0 : Math.round((comp/total)*100);
+            
+            // Replaced width manipulation with performant scaleX
+            document.getElementById('completion-bar').style.transform = `scaleX(${pct / 100})`;
+            const txt = document.getElementById('completion-percentage');
+            txt.innerText = `${pct}%`;
+            
+            if(pct === 100) {
+                txt.classList.add('glow-text', 'text-emerald-400');
+                document.getElementById('completion-label').innerText = "SECURED";
+                document.getElementById('completion-label').classList.add('text-emerald-400');
+            } else {
+                txt.classList.remove('glow-text', 'text-emerald-400');
+                document.getElementById('completion-label').innerText = "ACTIVE";
+                document.getElementById('completion-label').classList.remove('text-emerald-400');
+            }
+        }
+
+        function renderActiveContent() {
+            const day = workoutData.find(d => d.id === state.activeDayId);
+            const container = document.getElementById('workout-content-area');
+            const dateInfo = getComputedDate(state.activeDayId);
+            
+            const isToday = dateInfo.isToday;
+            const statusEl = document.getElementById('jihan-day-status');
+            
+            const dayState = state.completed[day.id] || {};
+            const isAllComplete = day.type === 'workout' && Object.keys(dayState).length === day.exercises.length && day.exercises.length > 0;
+            
+            if (day.type === 'rest') {
+                statusEl.innerHTML = `<i class="fa-solid fa-moon text-zinc-500 text-sm"></i> <span class="text-zinc-400">Recovery Phase</span>`;
+            } else if (isAllComplete) {
+                statusEl.innerHTML = `<i class="fa-solid fa-shield-check text-emerald-400 text-sm"></i> <span class="text-white glow-text">Node Secured</span>`;
+            } else if (isToday) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span> <span class="text-white">Active Stream</span>`;
+            } else {
+                statusEl.innerHTML = `<i class="fa-solid fa-clock text-zinc-500 text-sm"></i> <span class="text-zinc-500">Pending Execution</span>`;
+            }
+
+            calculateCompletionUI();
+
+            let headerHTML = `
+                <div class="mb-6 fade-in">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] md:text-xs uppercase text-zinc-400 tracking-[0.3em] font-bold">${day.dayName} // Node 0${day.dayNumber}</span>
+                            ${isToday ? `<span class="bg-white text-black text-[9px] px-2 py-0.5 rounded-sm uppercase tracking-widest font-bold animate-pulse">Today</span>` : ''}
+                        </div>
+                        <button onclick="toggleNotesModal()" aria-label="Session Notes" class="btn-press bg-white/5 border border-white/10 rounded-full w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/15 transition-colors">
+                            <i class="fa-solid fa-pen-nib text-[10px]"></i>
+                        </button>
+                    </div>
+                    <h2 class="font-oswald text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter leading-none mb-3 text-white drop-shadow-lg">${day.focus}</h2>
+                    <p class="text-xs md:text-sm text-zinc-400 font-mono flex items-center gap-2 bg-white/5 inline-flex px-3 py-1.5 rounded-lg border border-white/5 transition-colors hover:bg-white/10 cursor-default">
+                        <i class="fa-solid fa-crosshairs text-[10px] text-emerald-400"></i> ${day.subFocus}
+                    </p>
+                </div>
+            `;
+
+            if (day.type === 'rest') {
+                container.innerHTML = headerHTML + `
+                    <div class="glass-panel-strong rounded-3xl p-10 md:p-16 text-center mt-6 fade-in flex flex-col items-center justify-center min-h-[350px] relative overflow-hidden group hover:border-white/20 transition-all duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-br from-black to-zinc-900 z-0"></div>
+                        <div class="absolute inset-0 bg-noise opacity-5 z-0"></div>
+                        
+                        <div class="relative z-10 w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-6 border border-white/10 shadow-[0_0_30px_rgba(255,255,255,0.02)] group-hover:scale-110 transition-transform duration-500 will-change-transform">
+                            <i class="fa-solid fa-bed text-4xl text-zinc-500 group-hover:text-white transition-colors duration-500 animate-float"></i>
+                            <div class="absolute inset-0 rounded-full border border-white/10 animate-ping opacity-20"></div>
+                        </div>
+                        <h3 class="relative z-10 font-oswald text-2xl md:text-3xl font-bold uppercase tracking-widest text-white mb-3 drop-shadow-md">Restoration Protocol</h3>
+                        <p class="relative z-10 text-zinc-400 text-sm max-w-sm mx-auto leading-relaxed font-mono">Central nervous system recovery active. Hydrate, mobilize, and prepare for the next kinetic node.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let exercisesHTML = `<div class="space-y-3 relative z-10 pb-4">`;
+            
+            day.exercises.forEach((ex, idx) => {
+                const isDone = !!dayState[idx];
+                const isExpanded = expandedExerciseIndex === idx;
+                
+                const logData = dayState[idx] || { weight: '', rpe: '' };
+                
+                const cardBase = isDone ? "bg-white/10 border-white/40 shadow-md" : (isExpanded ? "bg-white/5 border-white/25" : "bg-black/60 border-white/10 hover:border-white/20");
+                const titleColor = isDone ? "text-zinc-300 strikethrough" : "text-white";
+                const checkBtn = isDone 
+                    ? "bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.6)] scale-105" 
+                    : "bg-black border border-white/20 text-transparent hover:border-white/60";
+                
+                exercisesHTML += `
+                    <div class="exercise-card fade-in rounded-2xl border ${cardBase} backdrop-blur-md overflow-hidden transition-all duration-300 focus-within:ring-2 focus-within:ring-white/20" style="animation-delay: ${idx * 0.05}s">
+                        
+                        <div class="p-4 flex items-center justify-between gap-4 cursor-pointer" onclick="toggleExerciseExpand(${idx})" role="button" aria-expanded="${isExpanded}" tabindex="0">
+                            <div class="w-8 h-8 md:w-10 md:h-10 shrink-0 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xs md:text-sm font-mono font-bold text-zinc-400 transition-colors">
+                                0${idx + 1}
+                            </div>
+                            <div class="flex-1 min-w-0 pr-2">
+                                <h4 class="text-sm md:text-base font-bold ${titleColor} truncate leading-tight tracking-wide mb-1.5 transition-colors duration-300">${ex.name}</h4>
+                                <div class="flex gap-2 font-mono">
+                                    <span class="text-[9px] md:text-[10px] uppercase font-bold tracking-widest text-zinc-400 bg-black/50 px-2 py-0.5 rounded border border-white/5 transition-colors">${ex.sets} Sets</span>
+                                    <span class="text-[9px] md:text-[10px] uppercase font-bold tracking-widest text-white bg-white/10 px-2 py-0.5 rounded border border-white/10 transition-colors">${ex.reps}</span>
+                                </div>
+                            </div>
+                            <button class="btn-press shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${checkBtn} border-2 relative z-20" 
+                                onclick="event.stopPropagation(); toggleExerciseComplete(${idx});" aria-label="Mark Complete">
+                                <i class="fa-solid fa-check text-sm md:text-base ${isDone ? 'opacity-100 scale-110' : 'opacity-0'} transition-all duration-300"></i>
+                            </button>
+                        </div>
+
+                        <!-- Expandable Log Area - Optimized hardware accelerated transition -->
+                        <div class="${isExpanded ? 'max-h-40 border-t border-white/10 opacity-100 pointer-events-auto' : 'max-h-0 opacity-0 pointer-events-none'} overflow-hidden transition-all duration-400 ease-in-out bg-black/50 will-change-[max-height,opacity]">
+                            <div class="p-4 grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 block">Top Weight (Lbs/Kg)</label>
+                                    <input type="number" id="ex-weight-${idx}" value="${logData.weight}" placeholder="---" class="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-sm text-white font-mono focus:outline-none focus:border-white/40 focus:bg-white/10 transition-colors" onblur="saveExerciseLog(${idx})">
+                                </div>
+                                <div>
+                                    <label class="text-[9px] uppercase tracking-widest text-zinc-400 font-bold mb-1.5 block">Intensity (RPE 1-10)</label>
+                                    <input type="number" min="1" max="10" id="ex-rpe-${idx}" value="${logData.rpe}" placeholder="---" class="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-sm text-white font-mono focus:outline-none focus:border-white/40 focus:bg-white/10 transition-colors" onblur="saveExerciseLog(${idx})">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            exercisesHTML += `</div>`;
+
+            let sessionDoneHTML = '';
+            if (isAllComplete) {
+                const finishTime = state.sessionTimes[state.activeDayId] || "Unknown Time";
+                const activeFinisher = state.finishers[state.activeDayId] || finisherPool[0];
+                
+                sessionDoneHTML = `
+                    <div class="mt-4 glass-panel-strong rounded-3xl p-6 md:p-8 border border-emerald-500/40 fade-in shadow-[0_10px_40px_rgba(16,185,129,0.15)] relative overflow-hidden mb-6 transition-all duration-500 hover:shadow-[0_15px_50px_rgba(16,185,129,0.25)]">
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500 opacity-10 blur-[80px] rounded-full pointer-events-none animate-[pulse_4s_ease-in-out_infinite]"></div>
+                        
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative z-10">
+                            <div>
+                                <h3 class="font-oswald text-2xl md:text-3xl font-bold uppercase tracking-widest text-white flex items-center gap-3">
+                                    <i class="fa-solid fa-shield-check text-emerald-400 animate-[bounce_2s_infinite]"></i> Protocol Secured
+                                </h3>
+                                <p class="text-[10px] md:text-xs uppercase tracking-[0.2em] text-zinc-400 mt-2 font-mono block">Timestamp: <span class="text-white">${finishTime}</span></p>
+                            </div>
+                            
+                            <div class="w-full md:w-auto bg-black/70 rounded-2xl p-4 border border-white/10 shrink-0 min-w-[220px] text-center md:text-left shadow-inner transition-colors hover:bg-black/90 cursor-default">
+                                <p class="text-[9px] uppercase tracking-[0.2em] text-emerald-400 font-bold mb-1.5 flex items-center justify-center md:justify-start gap-1.5"><i class="fa-solid fa-bolt text-[10px]"></i> Master Finisher Unlock</p>
+                                <p id="finisher-display" class="text-sm md:text-base font-bold text-white tracking-wide font-oswald uppercase transition-all">${activeFinisher}</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row gap-3 relative z-10">
+                            <button onclick="spinWheelFinisher()" class="btn-press flex-1 py-3.5 bg-white/5 hover:bg-white/15 text-white rounded-xl text-xs uppercase font-bold tracking-[0.2em] transition-colors flex items-center justify-center gap-2 border border-white/10 shadow-sm">
+                                <i class="fa-solid fa-arrows-spin"></i> Re-roll Protocol
+                            </button>
+                            <button onclick="resetDay()" class="btn-press flex-1 py-3.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded-xl text-xs uppercase font-bold tracking-[0.2em] transition-colors flex items-center justify-center gap-2 border border-rose-500/20">
+                                <i class="fa-solid fa-power-off"></i> Purge Data
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = headerHTML + exercisesHTML + sessionDoneHTML;
+        }
+
+        // ==================== INTERACTIONS ====================
+        function setActiveDay(id) {
+            if(state.activeDayId === id) return;
+            
+            // Kinetic transition feedback strictly using CSS transforms and opacity
+            const container = document.getElementById('workout-content-area');
+            container.style.opacity = '0';
+            container.style.transform = 'translate3d(0, 10px, 0)';
+
+            setTimeout(() => {
+                state.activeDayId = id;
+                expandedExerciseIndex = -1; 
+                saveData();
+                renderTabs();
+                renderActiveContent();
+                
+                // Allow browser re-paint before animating in
+                requestAnimationFrame(() => {
+                    container.style.opacity = '1';
+                    container.style.transform = 'translate3d(0, 0, 0)';
+                });
+            }, 200);
+
+            if (window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToActiveDay() {
+            const currentTab = document.querySelector(`button[aria-pressed="true"]`);
+            if (currentTab) currentTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            if (window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateDay(dir) {
+            const currentIdx = daysMap.indexOf(state.activeDayId);
+            let newIdx = currentIdx + dir;
+            if (newIdx < 0) newIdx = 6;
+            if (newIdx > 6) newIdx = 0;
+            setActiveDay(daysMap[newIdx]);
+            setTimeout(scrollToActiveDay, 150);
+            if('vibrate' in navigator) navigator.vibrate(50);
+        }
+
+        function toggleExerciseExpand(idx) {
+            expandedExerciseIndex = expandedExerciseIndex === idx ? -1 : idx;
+            renderActiveContent();
+        }
+
+        function saveExerciseLog(idx) {
+            if(!state.completed[state.activeDayId]) return;
+            if(!state.completed[state.activeDayId][idx]) return;
+            
+            const w = document.getElementById(`ex-weight-${idx}`).value;
+            const r = document.getElementById(`ex-rpe-${idx}`).value;
+            
+            state.completed[state.activeDayId][idx] = { weight: w, rpe: r };
+            saveData();
+        }
+
+        function toggleExerciseComplete(idx) {
+            if (!state.completed[state.activeDayId]) state.completed[state.activeDayId] = {};
+            const dayState = state.completed[state.activeDayId];
+            const day = workoutData.find(d => d.id === state.activeDayId);
+            const todayStr = getTodayStr();
+
+            if (dayState[idx]) {
+                delete dayState[idx];
+                
+                if (Object.keys(dayState).length < day.exercises.length) {
+                    const existingLogIdx = state.historyLogs.findIndex(l => l.dayId === state.activeDayId && l.dateStr === todayStr);
+                    if (existingLogIdx > -1) {
+                        state.historyLogs.splice(existingLogIdx, 1);
+                        addXP(-100); 
+                    }
+                    delete state.sessionTimes[state.activeDayId];
+                }
+                addXP(-10); 
+                if('vibrate' in navigator) navigator.vibrate(30);
+
+            } else {
+                let w = '', r = '';
+                const wEl = document.getElementById(`ex-weight-${idx}`);
+                const rEl = document.getElementById(`ex-rpe-${idx}`);
+                if(wEl && rEl) { w = wEl.value; r = rEl.value; }
+                
+                dayState[idx] = { weight: w, rpe: r };
+                addXP(10);
+                if('vibrate' in navigator) navigator.vibrate([25, 60, 25]);
+
+                if (Object.keys(dayState).length === day.exercises.length) {
+                    let h = new Date().getHours(), m = String(new Date().getMinutes()).padStart(2, '0');
+                    const ampm = h >= 12 ? 'PM' : 'AM';
+                    h = h % 12 || 12;
+                    const finishTimeStr = `${h}:${m} ${ampm}`;
+                    
+                    state.sessionTimes[state.activeDayId] = finishTimeStr;
+                    state.finishers[state.activeDayId] = finisherPool[0];
+
+                    const existingLogIdx = state.historyLogs.findIndex(l => l.dayId === state.activeDayId && l.dateStr === todayStr);
+                    const logObj = {
+                        dayId: state.activeDayId,
+                        dayName: day.dayName,
+                        focus: day.focus,
+                        completedAt: finishTimeStr,
+                        dateStr: todayStr,
+                        finisher: state.finishers[state.activeDayId]
+                    };
+
+                    if (existingLogIdx > -1) state.historyLogs[existingLogIdx] = logObj;
+                    else state.historyLogs.unshift(logObj);
+
+                    addXP(100);
+                    triggerCyberConfetti();
+                    showToast(`Sequence Secured at ${finishTimeStr}`);
+                }
+            }
+
+            expandedExerciseIndex = -1;
+            saveData();
+            renderActiveContent();
+            renderTabs();
+            runClockEngine();
+        }
+
+        function resetDay() {
+            if (confirm("Purge all data for this node? This cannot be undone.")) {
+                state.completed[state.activeDayId] = {};
+                delete state.sessionTimes[state.activeDayId];
+                delete state.finishers[state.activeDayId]; 
+                
+                const todayStr = getTodayStr();
+                const existingLogIdx = state.historyLogs.findIndex(l => l.dayId === state.activeDayId && l.dateStr === todayStr);
+                if (existingLogIdx > -1) state.historyLogs.splice(existingLogIdx, 1);
+
+                renderActiveContent();
+                renderTabs();
+                saveData();
+                showToast('Node purged.');
+            }
+        }
+
+        function spinWheelFinisher() {
+            const display = document.getElementById('finisher-display');
+            if (!display) return;
+            
+            let counter = 0;
+            const spinInterval = setInterval(() => {
+                display.innerText = finisherPool[Math.floor(Math.random() * finisherPool.length)];
+                counter++;
+                
+                if (counter > 20) {
+                    clearInterval(spinInterval);
+                    const finalChoice = finisherPool[Math.floor(Math.random() * finisherPool.length)];
+                    display.innerText = finalChoice;
+                    state.finishers[state.activeDayId] = finalChoice;
+                    
+                    const todayStr = getTodayStr();
+                    const existingLogIdx = state.historyLogs.findIndex(l => l.dayId === state.activeDayId && l.dateStr === todayStr);
+                    if (existingLogIdx > -1) {
+                        state.historyLogs[existingLogIdx].finisher = finalChoice;
+                    }
+
+                    saveData();
+                    showToast('Finisher Updated');
+                    if('vibrate' in navigator) navigator.vibrate([50, 100, 50]);
+                }
+            }, 50);
+        }
+
+        // ==================== TIMER ====================
+        function toggleTimerModal() {
+            const modal = document.getElementById('timer-modal');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                requestAnimationFrame(() => modal.showModal());
+            } else {
+                modal.close();
+                modal.classList.add('hidden');
+            }
+        }
+
+        function setTimer(secs) {
+            if (timerInterval) clearInterval(timerInterval);
+            timerTarget = secs;
+            timerSeconds = secs;
+            timerRunning = false;
+            updateTimerDisplay();
+            document.getElementById('timer-toggle-btn').innerText = 'Start Sequence';
+            document.getElementById('timer-status').innerText = 'Standby';
+            document.getElementById('timer-badge').className = 'w-2 h-2 rounded-full bg-zinc-500 transition-colors duration-300';
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            const status = document.getElementById('timer-status');
+            const badge = document.getElementById('timer-badge');
+
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.innerText = 'Resume';
+                status.innerText = 'Paused';
+                badge.className = 'w-2 h-2 rounded-full bg-orange-500 transition-colors duration-300';
+            } else {
+                if (timerSeconds <= 0) timerSeconds = timerTarget;
+                timerRunning = true;
+                btn.innerText = 'Halt';
+                status.innerText = 'Active';
+                badge.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                    
+                    if (timerSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        btn.innerText = 'Restart';
+                        status.innerText = 'Complete';
+                        badge.className = 'w-2 h-2 rounded-full bg-zinc-500 transition-colors duration-300';
+                        showToast("Recovery Time Concluded");
+                        if ('vibrate' in navigator) navigator.vibrate([300, 150, 300, 150, 500]);
+                        timerSeconds = timerTarget;
+                        updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() { setTimer(timerTarget); }
+        function updateTimerDisplay() {
+            const m = Math.floor(timerSeconds / 60);
+            const s = timerSeconds % 60;
+            document.getElementById('timer-display').innerText = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // ==================== MODALS & LOGS ====================
+        function toggleNotesModal() {
+            const modal = document.getElementById('notes-modal');
+            if(modal.classList.contains('hidden')) {
+                document.getElementById('notes-textarea').value = state.notes[state.activeDayId] || "";
+                modal.classList.remove('hidden');
+                requestAnimationFrame(() => modal.showModal());
+            } else {
+                modal.close();
+                modal.classList.add('hidden');
+            }
+        }
+        function closeNotesModal() { toggleNotesModal(); }
+        
+        function saveNotes() {
+            state.notes[state.activeDayId] = document.getElementById('notes-textarea').value;
+            saveData();
+            closeNotesModal();
+            showToast('Logs committed.');
+        }
+
+        function toggleLogsModal() {
+            const modal = document.getElementById('logs-modal');
+            if(modal.classList.contains('hidden')) {
+                renderHistoryLogs();
+                modal.classList.remove('hidden');
+                requestAnimationFrame(() => modal.showModal());
+            } else {
+                modal.close();
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderHistoryLogs() {
+            const c = document.getElementById('logs-list-container');
+            document.getElementById('total-days-count').innerText = state.historyLogs.length;
+
+            if (state.historyLogs.length === 0) {
+                c.innerHTML = `
+                    <div class="text-center py-10 bg-white/5 rounded-2xl border border-white/5 flex flex-col items-center fade-in">
+                        <i class="fa-solid fa-ghost text-4xl mb-4 text-zinc-600 animate-float"></i>
+                        <p class="text-xs uppercase tracking-widest font-bold text-zinc-400">Empty Archive</p>
+                    </div>`;
+                return;
+            }
+
+            c.innerHTML = state.historyLogs.map(log => `
+                <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex flex-col gap-2 hover:bg-white/10 transition-colors fade-in">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[9px] font-mono tracking-widest text-emerald-400 font-bold bg-emerald-400/10 px-2 py-1 rounded mb-2 inline-block border border-emerald-400/20">${log.dateStr}</span>
+                            <h4 class="font-oswald text-lg text-white uppercase leading-none tracking-wide">${log.dayName}</h4>
+                        </div>
+                        <span class="text-[10px] text-zinc-400 font-mono bg-black/50 px-2 py-1 rounded border border-white/5 transition-colors"><i class="fa-solid fa-clock mr-1"></i>${log.completedAt}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-zinc-300 mt-1">
+                        <i class="fa-solid fa-crosshairs text-[10px] text-zinc-500"></i> <span class="text-xs tracking-wider font-bold">${log.focus}</span>
+                    </div>
+                    ${log.finisher ? `
+                    <div class="mt-3 pt-3 border-t border-white/5 flex gap-2 text-zinc-400 text-xs">
+                        <i class="fa-solid fa-bolt mt-0.5 text-orange-400"></i> 
+                        <span class="font-mono tracking-tight"><strong class="text-white font-sans uppercase text-[10px] tracking-widest mr-2">Finisher</strong> ${log.finisher}</span>
+                    </div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                requestAnimationFrame(() => modal.showModal());
+            } else {
+                modal.close();
+                modal.classList.add('hidden');
+            }
+        }
+
+        function clearWorkoutHistory() {
+            if (confirm("CRITICAL WARNING: This will permanently wipe all history, XP, streaks, and settings. Proceed?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        function exportDataCSV() {
+            if(state.historyLogs.length === 0) return showToast("No data to export.");
+            
+            const rows = [["Date", "Day", "Focus", "Time Completed", "Finisher"]];
+            state.historyLogs.forEach(l => rows.push([l.dateStr, l.dayName, l.focus, l.completedAt, l.finisher || "None"]));
+            
+            let csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Jihans_OS_Export_${getTodayStr()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("CSV Exported successfully.");
+        }
+
+        // ==================== CHART & ANALYTICS ====================
+        function generateReportData() {
+            let total = 0, comp = 0, full = 0, wDays = 0;
+            const completionByDay = [];
+
+            workoutData.forEach(day => {
+                if (day.type === 'workout') {
+                    wDays++;
+                    total += day.exercises.length;
+                    const dComp = state.completed[day.id] ? Object.keys(state.completed[day.id]).length : 0;
+                    comp += dComp;
+                    if (dComp === day.exercises.length) full++;
+                    
+                    completionByDay.push({
+                        label: day.id.toUpperCase(),
+                        pct: Math.round((dComp / day.exercises.length) * 100)
+                    });
+                }
+            });
+            const score = total > 0 ? Math.round((comp / total) * 100) : 0;
+            return { score, full, wDays, completionByDay };
+        }
+
+        function showWeeklyReport(isReset = false) {
+            const modal = document.getElementById('weekly-report-modal');
+            const rData = generateReportData();
+
+            document.getElementById('report-title').innerText = isReset ? "CYCLE COMPLETE" : "DATA REVIEW";
+            document.getElementById('report-score').innerText = `${rData.score}%`;
+            document.getElementById('report-days').innerText = `${rData.full}/${rData.wDays}`;
+            
+            let fb = "";
+            const sEl = document.getElementById('report-score');
+            sEl.className = "font-oswald text-4xl mt-1 leading-none transition-colors duration-500 ";
+            
+            if (rData.score >= 90) { fb = "Optimal efficiency. Growth stimulus maximized."; sEl.className += "text-emerald-400"; }
+            else if (rData.score >= 60) { fb = "Acceptable parameters. Room for intensity increase."; sEl.className += "text-white"; }
+            else { fb = "Sub-optimal output. Re-evaluate dedication protocol."; sEl.className += "text-orange-400"; }
+            document.getElementById('report-feedback').innerText = fb;
+
+            renderChart(rData.completionByDay);
+
+            modal.classList.remove('hidden');
+            requestAnimationFrame(() => modal.showModal());
+            if(isReset && rData.score > 50) setTimeout(triggerCyberConfetti, 500);
+        }
+
+        function closeWeeklyReport() {
+            const modal = document.getElementById('weekly-report-modal');
+            modal.close();
+            modal.classList.add('hidden');
+        }
+
+        function renderChart(chartData) {
+            const ctx = document.getElementById('weeklyChart').getContext('2d');
+            if(chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.map(d => d.label),
+                    datasets: [{
+                        label: 'Completion %',
+                        data: chartData.map(d => d.pct),
+                        backgroundColor: chartData.map(d => d.pct === 100 ? 'rgba(52, 211, 153, 0.85)' : 'rgba(255, 255, 255, 0.25)'),
+                        borderColor: chartData.map(d => d.pct === 100 ? 'rgba(52, 211, 153, 1)' : 'rgba(255, 255, 255, 0.5)'),
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#71717a', font: { family: 'JetBrains Mono', size: 9 } } },
+                        x: { grid: { display: false }, ticks: { color: '#a1a1aa', font: { family: 'JetBrains Mono', size: 9 } } }
+                    },
+                    plugins: { legend: { display: false } },
+                    animation: { duration: 1500, easing: 'easeOutQuart' }
+                }
+            });
+        }
+
+        // ==================== EFFECTS & GESTURES ====================
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            // Optimized toast classes using translate3d in CSS
+            t.className = 'toast bg-white text-black px-5 py-2.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mb-3 shadow-[0_10px_30px_rgba(255,255,255,0.3)] border border-white/50 relative overflow-hidden';
+            t.innerHTML = `<span class="relative z-10">${msg}</span><div class="absolute inset-0 bg-gradient-to-r from-transparent via-black/10 to-transparent opacity-50 translate-x-[-100%] animate-shimmer-slide"></div>`;
+            container.appendChild(t);
+            
+            setTimeout(() => {
+                t.classList.add('toast-hide');
+                setTimeout(() => t.remove(), 400); // Matches CSS transition duration
+            }, 3000);
+        }
+
+        function triggerCyberConfetti() {
+            // Check for strict reduced motion preference before triggering particle effects
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            
+            try {
+                if (typeof confetti !== 'undefined') {
+                    const count = 200;
+                    const defaults = { origin: { y: 0.7 }, zIndex: 10000, colors: ['#ffffff', '#10b981', '#3f3f46'] };
+
+                    function fire(particleRatio, opts) {
+                        confetti(Object.assign({}, defaults, opts, {
+                            particleCount: Math.floor(count * particleRatio)
+                        }));
+                    }
+
+                    fire(0.25, { spread: 26, startVelocity: 55 });
+                    fire(0.2, { spread: 60 });
+                    fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+                    fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+                    fire(0.1, { spread: 120, startVelocity: 45 });
+                }
+            } catch (e) {
+                console.warn("Confetti initialization failed. Skipping effect.", e);
+            }
+        }
+
+        // Initialize App entry
+        window.addEventListener('DOMContentLoaded', () => {
+            runBootSequence();
+        });
+
+    </script>
+</body>
+</html>
