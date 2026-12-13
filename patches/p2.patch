@@ -17,7 +17,7 @@ Subject: [PATCH 2/4] feat(desktop): advanced pop-up notifications and theme
 - Desktop notifications now use the branded InstaFast Plus icon
   instead of the generic 'camera-photo'.
 ---
- src/ui/desktop.html | 106 +++++++++++++++++++++++++++++++++++++++++++
+ src/ui/desktop.html | 106 ++++++++++++++++++++++++++++++++++++++++++++
  src/ui/desktop.rs   |  22 +++++++++
  src/vault/notify.rs |   5 ++-
  3 files changed, 132 insertions(+), 1 deletion(-)
@@ -85,9 +85,9 @@ index b980b0c..f9c9aa0 100644
  
  <aside class="if-rail" id="rail">
 @@ -520,6 +571,22 @@
-            </select>
-          </label>
-        </section>
+           </select>
+         </label>
+       </section>
 +      <section class="if-sec">
 +        <h2 data-label="Tema|Theme"></h2>
 +        <label><span data-label="Tema da interface (aplicado ao Instagram na hora)|Interface theme (applies to Instagram live)"></span>
@@ -104,9 +104,9 @@ index b980b0c..f9c9aa0 100644
 +          </select>
 +        </label>
 +      </section>
-       <section id="privacy-section" class="if-sec">
-        <h2 data-label="Modo fantasma e anúncios|Ghost Mode and ads"></h2>
-        <p id="safe-mode" data-label="Modo seguro ativo. Reinicie sem --safe-mode para aplicar estes filtros.|Safe mode is active. Restart without --safe-mode to apply these filters." hidden></p>
+      <section id="privacy-section" class="if-sec">
+         <h2 data-label="Modo fantasma e anúncios|Ghost Mode and ads"></h2>
+         <p id="safe-mode" data-label="Modo seguro ativo. Reinicie sem --safe-mode para aplicar estes filtros.|Safe mode is active. Restart without --safe-mode to apply these filters." hidden></p>
 @@ -614,6 +681,15 @@
    </div>
  </main>
@@ -190,7 +190,7 @@ index 8ae51ff..1686e26 100644
      SyncTargetFollowers {
 @@ -908,6 +911,23 @@ pub fn run(mut options: LaunchOptions) -> anyhow::Result<()> {
                              );
-                         })
+                        })
                      }
 +                    Action::SetTheme { theme_id } if !lock.is_locked() => {
 +                        let candidate = theme_id.trim().to_owned();
@@ -233,16 +233,16 @@ index 75eaf3f..5708875 100644
 --- a/src/vault/notify.rs
 +++ b/src/vault/notify.rs
 @@ -376,7 +376,10 @@ fn build_notification(formatted: &FormattedNotification) -> Notification {
-    n.appname(APP_NOTIFICATION_NAME)
-        .summary(&formatted.title)
-        .body(&formatted.body)
+     n.appname(APP_NOTIFICATION_NAME)
+          .summary(&formatted.title)
+          .body(&formatted.body)
 -        .icon("camera-photo")
 +        // InstaFast Plus ships its own hicolor icon (SVG + 256px PNG) via the
 +        // .desktop entry, AppImage, and AUR packages; fall back to the desktop
 +        // portal's default icon when the lookups fail.
 +        .icon("rocks.instafast.InstaFastPlus")
-        .timeout(Timeout::Milliseconds(5000));
-
+          .timeout(Timeout::Milliseconds(5000));
+ 
     #[cfg(all(unix, not(target_os = "macos")))]
 -- 
 2.47.3
