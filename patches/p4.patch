@@ -107,7 +107,7 @@ index 07f1b6f..35f219e 100644
 -	pkgver = 0.1.0
 +	pkgver = 0.2.7
  	pkgrel = 1
-	url = https://github.com/lucasapolinarioo/instafast-plus
+ 	url = https://github.com/lucasapolinarioo/instafast-plus
  	arch = x86_64
 @@ -17,7 +17,7 @@ pkgbase = instafast-plus-bin
 	optdepends = polkit: fallback desktop auth for App Lock
@@ -117,7 +117,7 @@ index 07f1b6f..35f219e 100644
 +	source = https://github.com/lucasapolinarioo/instafast-plus/releases/download/v0.2.7/instafast-plus-v0.2.7-linux-x86_64.tar.gz
 	sha256sums = 01a351aeb1ceff48f8ac84d1ab850dfcead4e0d2e5cd899dba39ffa83a9f1f1a
  
-	pkgname = instafast-plus-bin
+ pkgname = instafast-plus-bin
 diff --git a/packaging/aur/instafast-plus-bin/PKGBUILD b/packaging/aur/instafast-plus-bin/PKGBUILD
 index 57f600a..b5143b4 100644
 --- a/packaging/aur/instafast-plus-bin/PKGBUILD
@@ -143,14 +143,14 @@ index 57f600a..b5143b4 100644
 diff --git a/packaging/aur/instafast-plus/.SRCINFO b/packaging/aur/instafast-plus/.SRCINFO
 index 8cf0d11..db1d805 100644
 --- a/packaging/aur/instafast-plus/.SRCINFO
-+++ b/paging/aur/instafast-plus/.SRCINFO
++++ b/packaging/aur/instafast-plus/.SRCINFO
 @@ -1,6 +1,6 @@
  pkgbase = instafast-plus
  	pkgdesc = Native Linux desktop Instagram client in Rust (GTK4, WebKitGTK 6.0, SQLCipher)
 -	pkgver = 0.1.0
 +	pkgver = 0.2.7
  	pkgrel = 1
-	url = https://github.com/lucasapolinarioo/instafast-plus
+ 	url = https://github.com/lucasapolinarioo/instafast-plus
  	arch = x86_64
 @@ -19,7 +19,7 @@ pkgbase = instafast-plus
 	optdepends = polkit: fallback desktop auth for App Lock
@@ -160,7 +160,7 @@ index 8cf0d11..db1d805 100644
 +	source = instafast-plus-0.2.7.tar.gz::https://github.com/lucasapolinarioo/instafast-plus/archive/refs/tags/v0.2.7.tar.gz
 	sha256sums = SKIP
  
-	pkgname = instafast-plus
+ pkgname = instafast-plus
 diff --git a/packaging/aur/instafast-plus/PKGBUILD b/packaging/aur/instafast-plus/PKGBUILD
 index fa2071f..566bd45 100644
 --- a/packaging/aur/instafast-plus/PKGBUILD
