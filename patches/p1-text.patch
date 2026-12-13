@@ -1,0 +1,145 @@
+From 4feeae58de38343a946952198ee19becef71e416 Mon Sep 17 00:00:00 2001
+From: Charon3211 <267023746+Charon3211@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 18:00:15 +0000
+Subject: [PATCH] feat(themes): add Bubblegum Pink theme and pink app icon
+
+- New 'pink' built-in theme id with a dark plum base, hot-pink accent
+  (#EC4899), fuchsia-to-pink gradient, and pink Direct bubbles, plus a
+  matching 'pink' per-conversation chat gradient.
+- Settings label list kept in sync with BUILTIN_THEME_IDS on Linux.
+- Refreshed the app icon SVG and the 512px PNG on a plum-to-pink
+  gradient; the same assets feed the window icon, tray, .desktop entry,
+  AppImage, AUR, and macOS bundle.
+---
+ assets/rocks.instafast.InstaFastPlus.svg |  8 ++---
+ src/core/config.rs                       |  1 +
+ src/mods/themes.rs                       | 46 +++++++++++++++++++++---
+ src/ui/settings_drawer.rs                |  1 +
+ 4 files changed, 48 insertions(+), 8 deletions(-)
+
+diff --git a/assets/rocks.instafast.InstaFastPlus.svg b/assets/rocks.instafast.InstaFastPlus.svg
+index c320922..6cbd115 100644
+--- a/assets/rocks.instafast.InstaFastPlus.svg
++++ b/assets/rocks.instafast.InstaFastPlus.svg
+@@ -1,10 +1,10 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+   <defs>
+     <linearGradient id="ifp-bg" x1="0%" y1="100%" x2="100%" y2="0%">
+-      <stop offset="0%" stop-color="#1E1B4B"/>
+-      <stop offset="38%" stop-color="#7C3AED"/>
+-      <stop offset="74%" stop-color="#E11D48"/>
+-      <stop offset="100%" stop-color="#FB923C"/>
++      <stop offset="0%" stop-color="#3D0A33"/>
++      <stop offset="38%" stop-color="#9D174D"/>
++      <stop offset="74%" stop-color="#EC4899"/>
++      <stop offset="100%" stop-color="#F9A8D4"/>
+     </linearGradient>
+     <linearGradient id="ifp-bolt" x1="20%" y1="0%" x2="80%" y2="100%">
+       <stop offset="0%" stop-color="#FFFFFF"/>
+diff --git a/src/core/config.rs b/src/core/config.rs
+index 2e25e3b..d069d8a 100644
+--- a/src/core/config.rs
++++ b/src/core/config.rs
+@@ -25,6 +25,7 @@ pub const BUILTIN_THEME_IDS: &[&str] = &[
+     "sunset",
+     "ocean",
+     "nord",
++    "pink",
+     "custom",
+ ];
+ 
+diff --git a/src/mods/themes.rs b/src/mods/themes.rs
+index 755a5e3..8499943 100644
+--- a/src/mods/themes.rs
++++ b/src/mods/themes.rs
+@@ -7,7 +7,7 @@
+ //! - `instagram_light`: `#FFFFFF` background, `#FAFAFA` surface, `#DBDBDB` border,
+ //!   `#000000` text, and the same official Instagram gradient accent.
+ //!
+-//! Also supports `amoled`, `sunset`, `ocean`, `nord`, and `custom` themes,
++//! Also supports `amoled`, `sunset`, `ocean`, `nord`, `pink`, and `custom` themes,
+ //! custom font family injection, custom icon pack CSS variables, Direct custom
+ //! wallpaper CSS, per-conversation chat themes, top bar / nav bar layout
+ //! customization, and hide-theme-button styling.
+@@ -216,6 +216,30 @@ pub fn palette_for_id(theme_id: &str) -> ThemePalette {
+             bubble_out: "#5E81AC".to_owned(),
+             link: "#88C0D0".to_owned(),
+         },
++        "pink" => ThemePalette {
++            id: "pink".to_owned(),
++            is_dark: true,
++            is_instagram_native: false,
++            window: "#1C0F17".to_owned(),
++            surface: "#261420".to_owned(),
++            surface_elevated: "#331A29".to_owned(),
++            surface_hover: "#402033".to_owned(),
++            border: "#522C42".to_owned(),
++            text: "#FFF5F9".to_owned(),
++            text_secondary: "#EFC3D6".to_owned(),
++            text_muted: "#B587A0".to_owned(),
++            accent: "#EC4899".to_owned(),
++            accent_hover: "#F472B6".to_owned(),
++            on_accent: "#FFFFFF".to_owned(),
++            gradient_css: "linear-gradient(45deg, #D946EF 0%, #EC4899 50%, #F9A8D4 100%)"
++                .to_owned(),
++            danger: "#FF4D6D".to_owned(),
++            warning: "#FCAF45".to_owned(),
++            success: "#2EE59D".to_owned(),
++            bubble_in: "#331A29".to_owned(),
++            bubble_out: "#EC4899".to_owned(),
++            link: "#F9A8D4".to_owned(),
++        },
+         "custom" => ThemePalette {
+            id: "custom".to_owned(),
+            is_dark: true,
+@@ -1551,11 +1575,24 @@ video.if-ad-media:-webkit-full-screen {
+    background: var(--if-surface-elevated);
+    color: var(--if-text);
+    border: 1px solid var(--if-border);
+-    border-radius: 10px;
+-    padding: 10px 16px;
++    border-left: 3px solid var(--if-accent, #0095F6);
++    border-radius: 12px;
++    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
++    max-width: 340px;
++    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
++    animation: ifToastBannerIn 240ms ease-out;
++}
++@keyframes ifToastBannerIn {
++    from {
++        opacity: 0;
++        transform: translateY(14px);
++    }
++    to {
++        opacity: 1;
++        transform: translateY(0);
++    }
+ }
+ "#,
+     );
+@@ -1589,6 +1626,7 @@ fn resolve_chat_theme_css(raw: &str) -> String {
+         "instagram" | "gradient" => INSTAGRAM_GRADIENT.to_owned(),
+         "sunset" => "linear-gradient(135deg, #E1306C 0%, #F77737 100%)".to_owned(),
+         "ocean" => "linear-gradient(135deg, #0052D4 0%, #0095F6 100%)".to_owned(),
++        "pink" => "linear-gradient(135deg, #EC4899 0%, #F9A8D4 100%)".to_owned(),
+         "berry" => "linear-gradient(135deg, #833AB4 0%, #C13584 100%)".to_owned(),
+         "monochrome" => "#363636".to_owned(),
+         _ => INSTAGRAM_GRADIENT.to_owned(),
+diff --git a/src/ui/settings_drawer.rs b/src/ui/settings_drawer.rs
+index 5356a53..c9ac2a2 100644
+--- a/src/ui/settings_drawer.rs
++++ b/src/ui/settings_drawer.rs
+@@ -1267,6 +1267,7 @@ fn build_ui_page(
+         tr(lang, "Sunset Gradiente", "Sunset Gradient"),
+         tr(lang, "Ocean Azul", "Ocean Blue"),
+         tr(lang, "Nord", "Nord"),
++        tr(lang, "Rosa Bubblegum", "Bubblegum Pink"),
+         tr(lang, "Personalizado", "Custom"),
+     ];
+     let theme_dropdown = DropDown::from_strings(&theme_labels);
+-- 
+2.47.3
+
