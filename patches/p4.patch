@@ -110,12 +110,12 @@ index 07f1b6f..35f219e 100644
  	url = https://github.com/lucasapolinarioo/instafast-plus
  	arch = x86_64
 @@ -17,7 +17,7 @@ pkgbase = instafast-plus-bin
-	optdepends = polkit: fallback desktop auth for App Lock
-	provides = instafast-plus
-	conflicts = instafast-plus
+ 	optdepends = polkit: fallback desktop auth for App Lock
+ 	provides = instafast-plus
+ 	conflicts = instafast-plus
 -	source = https://github.com/lucasapolinarioo/instafast-plus/releases/download/v0.1.0/instafast-plus-v0.1.0-linux-x86_64.tar.gz
 +	source = https://github.com/lucasapolinarioo/instafast-plus/releases/download/v0.2.7/instafast-plus-v0.2.7-linux-x86_64.tar.gz
-	sha256sums = 01a351aeb1ceff48f8ac84d1ab850dfcead4e0d2e5cd899dba39ffa83a9f1f1a
+ 	sha256sums = 01a351aeb1ceff48f8ac84d1ab850dfcead4e0d2e5cd899dba39ffa83a9f1f1a
  
  pkgname = instafast-plus-bin
 diff --git a/packaging/aur/instafast-plus-bin/PKGBUILD b/packaging/aur/instafast-plus-bin/PKGBUILD
@@ -153,12 +153,12 @@ index 8cf0d11..db1d805 100644
  	url = https://github.com/lucasapolinarioo/instafast-plus
  	arch = x86_64
 @@ -19,7 +19,7 @@ pkgbase = instafast-plus
-	optdepends = polkit: fallback desktop auth for App Lock
-	provides = instafast-plus
-	conflicts = instafast-plus-bin
+ 	optdepends = polkit: fallback desktop auth for App Lock
+ 	provides = instafast-plus
+ 	conflicts = instafast-plus-bin
 -	source = instafast-plus-0.1.0.tar.gz::https://github.com/lucasapolinarioo/instafast-plus/archive/refs/tags/v0.1.0.tar.gz
 +	source = instafast-plus-0.2.7.tar.gz::https://github.com/lucasapolinarioo/instafast-plus/archive/refs/tags/v0.2.7.tar.gz
-	sha256sums = SKIP
+ 	sha256sums = SKIP
  
  pkgname = instafast-plus
 diff --git a/packaging/aur/instafast-plus/PKGBUILD b/packaging/aur/instafast-plus/PKGBUILD
