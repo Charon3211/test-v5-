@@ -1,0 +1,178 @@
+From 09cc05e6067436f10415932ab818e4ab544f4f1c Mon Sep 17 00:00:00 2001
+From: Charon3211 <267023746+Charon3211@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 18:00:15 +0000
+Subject: [PATCH 4/4] chore(release): bump version to 0.2.7 and refresh docs
+
+- Cargo.toml/Cargo.lock: 0.2.6 -> 0.2.7.
+- RELEASE_NOTES.md: v0.2.7 section covering the pink theme and icon,
+  advanced pop-up notifications, and AppImage update metadata; notes the
+  AppImage glibc requirement as a known issue (#14).
+- README.md: replace stale v0.1.0 download/package examples with v0.2.7.
+- AUR: bump pkgver to 0.2.7 in both PKGBUILDs and .SRCINFO files; the
+  -bin checksum must be refreshed via updpkgsums once the release is
+  published (marked with a TODO).
+---
+ Cargo.lock                                |  2 +-
+ Cargo.toml                                |  2 +-
+ README.md                                 |  8 ++++----
+ RELEASE_NOTES.md                          | 14 ++++++++++++++
+ packaging/aur/instafast-plus-bin/.SRCINFO |  4 ++--
+ packaging/aur/instafast-plus-bin/PKGBUILD |  5 +++--
+ packaging/aur/instafast-plus/.SRCINFO     |  4 ++--
+ packaging/aur/instafast-plus/PKGBUILD     |  2 +-
+ 8 files changed, 28 insertions(+), 13 deletions(-)
+
+diff --git a/Cargo.lock b/Cargo.lock
+index 387c545..af25324 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2098,7 +2098,7 @@ dependencies = [
+ 
+ [[package]]
+ name = "instafast-plus"
+-version = "0.2.6"
++version = "0.2.7"
+ dependencies = [
+  "aes-gcm",
+  "anyhow",
+diff --git a/Cargo.toml b/Cargo.toml
+index 64cc3a0..24017c8 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1,6 +1,6 @@
+ [package]
+ name = "instafast-plus"
+-version = "0.2.6"
++version = "0.2.7"
+ edition = "2024"
+ rust-version = "1.98"
+ license = "MIT"
+diff --git a/README.md b/README.md
+index b65d35b..a1e726c 100644
+--- a/README.md
++++ b/README.md
+@@ -82,11 +82,11 @@ WebView data stays local to its platform and profile. Sign in again when moving
+ 
+ ### Prebuilt Linux release
+ 
+-Download `instafast-plus-v0.1.0-linux-x86_64.tar.gz` from the [GitHub Releases](https://github.com/lucasapolinarioo/instafast-plus/releases) page, extract it, and run:
++Download `instafast-plus-v0.2.7-linux-x86_64.tar.gz` from the [GitHub Releases](https://github.com/lucasapolinarioo/instafast-plus/releases) page, extract it, and run:
+ 
+ ```bash
+-tar -xzf instafast-plus-v0.1.0-linux-x86_64.tar.gz
+-cd instafast-plus-v0.1.0-linux-x86_64
++tar -xzf instafast-plus-v0.2.7-linux-x86_64.tar.gz
++cd instafast-plus-v0.2.7-linux-x86_64
+ ./instafast-plus
+ ```
+ 
+@@ -119,7 +119,7 @@ On Windows, build with the Rust MSVC toolchain, Visual Studio C++ Build Tools, P
+ ```bash
+ MACOSX_DEPLOYMENT_TARGET=14.0 cargo build --release --locked
+ mkdir -p dist
+-bash packaging/macos/package.sh target/release/instafast-plus dist/instafast-plus-macos.zip 0.1.0
++bash packaging/macos/package.sh target/release/instafast-plus dist/instafast-plus-macos.zip 0.2.7
+ ```
+ 
+ On Linux, run `target/release/instafast-plus` after installing the system dependencies above.
+diff --git a/RELEASE_NOTES.md b/RELEASE_NOTES.md
+index e7fd91c..8d4330f 100644
+--- a/RELEASE_NOTES.md
++++ b/RELEASE_NOTES.md
+@@ -1,3 +1,17 @@
++## What's new in v0.2.7
++
++### Bubblegum Pink theme and refreshed pink app icon
++A new built-in `Bubblegum Pink` theme joins Instagram Dark/Light, AMOLED, AMOLED Crimson, Sunset, Ocean, and Nord. It brings a dark plum base with hot-pink accents (`#EC4899`), a fuchsia-to-pink gradient, pink chat bubbles, and a matching `pink` option for per-conversation chat themes. Windows and macOS now also include the full theme picker in Settings (previously only the light/dark rail toggle), applying the theme to the Instagram page live. The app icon was redesigned to match: the same fast bolt and plus emblem now sits on a plum-to-hot-pink gradient across the window icon, system tray, desktop entry, AppImage, and notifications.
++
++### Advanced pop-up notifications
++Windows and macOS previously dropped every in-app toast on the floor - the shell received `toast` events but never rendered them. The desktop shell now shows an animated pop-up notification card (ghost icon, accent border, Instagram-gradient progress bar, dismiss button, auto-hide) for events like logouts, follower actions, and web view feedback. The in-page Instagram toast banner was also upgraded on every platform: accent left border, rounded corners, deeper shadow, and a slide-in animation. OS desktop notifications are now branded with the InstaFast Plus icon instead of a generic `camera-photo`.
++
++### AppImage update metadata and .zsync
++Tag builds now embed `gh-releases-zsync` update information and publish a companion `.zsync` file, so AppImageUpdate, GearLever, and other zsync-aware updaters can perform delta updates straight from the latest GitHub Release (#11).
++
++### Known issue
++The Linux AppImage is still built on the ubuntu-26.04 toolchain and therefore requires a recent glibc on the host; work on a compatibility build for older distributions is tracked in #14.
++
+ ## What's new in v0.2.6
+ 
+ ### Track specific profiles
+diff --git a/packaging/aur/instafast-plus-bin/.SRCINFO b/packaging/aur/instafast-plus-bin/.SRCINFO
+index 07f1b6f..35f219e 100644
+--- a/packaging/aur/instafast-plus-bin/.SRCINFO
++++ b/packaging/aur/instafast-plus-bin/.SRCINFO
+@@ -1,6 +1,6 @@
+ pkgbase = instafast-plus-bin
+ 	pkgdesc = Native Linux desktop Instagram client in Rust (GTK4, WebKitGTK 6.0, SQLCipher)
+-	pkgver = 0.1.0
++	pkgver = 0.2.7
+ 	pkgrel = 1
+	url = https://github.com/lucasapolinarioo/instafast-plus
+ 	arch = x86_64
+@@ -17,7 +17,7 @@ pkgbase = instafast-plus-bin
+	optdepends = polkit: fallback desktop auth for App Lock
+	provides = instafast-plus
+	conflicts = instafast-plus
+-	source = https://github.com/lucasapolinarioo/instafast-plus/releases/download/v0.1.0/instafast-plus-v0.1.0-linux-x86_64.tar.gz
++	source = https://github.com/lucasapolinarioo/instafast-plus/releases/download/v0.2.7/instafast-plus-v0.2.7-linux-x86_64.tar.gz
+	sha256sums = 01a351aeb1ceff48f8ac84d1ab850dfcead4e0d2e5cd899dba39ffa83a9f1f1a
+ 
+	pkgname = instafast-plus-bin
+diff --git a/packaging/aur/instafast-plus-bin/PKGBUILD b/packaging/aur/instafast-plus-bin/PKGBUILD
+index 57f600a..b5143b4 100644
+--- a/packaging/aur/instafast-plus-bin/PKGBUILD
++++ b/packaging/aur/instafast-plus-bin/PKGBUILD
+@@ -1,6 +1,6 @@
+ # Maintainer: Lucas Apolinário <355584690+lucasapolinarioo@users.noreply.github.com>
+ pkgname=instafast-plus-bin
+-pkgver=0.1.0
++pkgver=0.2.7
+ pkgrel=1
+ pkgdesc="Native Linux desktop Instagram client in Rust (GTK4, WebKitGTK 6.0, SQLCipher)"
+ arch=('x86_64')
+@@ -23,7 +23,8 @@ optdepends=(
+ provides=('instafast-plus')
+ conflicts=('instafast-plus')
+ source=("https://github.com/lucasapolinarioo/instafast-plus/releases/download/v${pkgver}/instafast-plus-v${pkgver}-linux-x86_64.tar.gz")
+-sha256sums=('01a351aeb1ceff48f8ac84d1ab850dfcead4e0d2e5cd899dba39ffa83a9f1f1a')
++# TODO(maintainer): run `updpkgsums` after publishing the v0.2.7 release
++sha256sums=('SKIP')
+ 
+ package() {
+   cd "${srcdir}/instafast-plus-v${pkgver}-linux-x86_64"
+diff --git a/packaging/aur/instafast-plus/.SRCINFO b/packaging/aur/instafast-plus/.SRCINFO
+index 8cf0d11..db1d805 100644
+--- a/packaging/aur/instafast-plus/.SRCINFO
++++ b/paging/aur/instafast-plus/.SRCINFO
+@@ -1,6 +1,6 @@
+ pkgbase = instafast-plus
+ 	pkgdesc = Native Linux desktop Instagram client in Rust (GTK4, WebKitGTK 6.0, SQLCipher)
+-	pkgver = 0.1.0
++	pkgver = 0.2.7
+ 	pkgrel = 1
+	url = https://github.com/lucasapolinarioo/instafast-plus
+ 	arch = x86_64
+@@ -19,7 +19,7 @@ pkgbase = instafast-plus
+	optdepends = polkit: fallback desktop auth for App Lock
+	provides = instafast-plus
+	conflicts = instafast-plus-bin
+-	source = instafast-plus-0.1.0.tar.gz::https://github.com/lucasapolinarioo/instafast-plus/archive/refs/tags/v0.1.0.tar.gz
++	source = instafast-plus-0.2.7.tar.gz::https://github.com/lucasapolinarioo/instafast-plus/archive/refs/tags/v0.2.7.tar.gz
+	sha256sums = SKIP
+ 
+	pkgname = instafast-plus
+diff --git a/packaging/aur/instafast-plus/PKGBUILD b/packaging/aur/instafast-plus/PKGBUILD
+index fa2071f..566bd45 100644
+--- a/packaging/aur/instafast-plus/PKGBUILD
++++ b/packaging/aur/instafast-plus/PKGBUILD
+@@ -1,6 +1,6 @@
+ # Maintainer: Lucas Apolinário <355584690+lucasapolinarioo@users.noreply.github.com>
+ pkgname=instafast-plus
+-pkgver=0.1.0
++pkgver=0.2.7
+ pkgrel=1
+ pkgdesc="Native Linux desktop Instagram client in Rust (GTK4, WebKitGTK 6.0, SQLCipher)"
+ arch=('x86_64')
+-- 
+2.47.3
+
