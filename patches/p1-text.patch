@@ -62,9 +62,9 @@ index 755a5e3..8499943 100644
  //! wallpaper CSS, per-conversation chat themes, top bar / nav bar layout
  //! customization, and hide-theme-button styling.
 @@ -216,6 +216,30 @@ pub fn palette_for_id(theme_id: &str) -> ThemePalette {
-             bubble_out: "#5E81AC".to_owned(),
-             link: "#88C0D0".to_owned(),
-         },
+            bubble_out: "#5E81AC".to_owned(),
+            link: "#88C0D0".to_owned(),
+        },
 +        "pink" => ThemePalette {
 +            id: "pink".to_owned(),
 +            is_dark: true,
@@ -90,19 +90,19 @@ index 755a5e3..8499943 100644
 +            link: "#F9A8D4".to_owned(),
 +        },
          "custom" => ThemePalette {
-            id: "custom".to_owned(),
-            is_dark: true,
+             id: "custom".to_owned(),
+             is_dark: true,
 @@ -1551,11 +1575,24 @@ video.if-ad-media:-webkit-full-screen {
-    background: var(--if-surface-elevated);
-    color: var(--if-text);
-    border: 1px solid var(--if-border);
+     background: var(--if-surface-elevated);
+     color: var(--if-text);
+     border: 1px solid var(--if-border);
 -    border-radius: 10px;
 -    padding: 10px 16px;
 +    border-left: 3px solid var(--if-accent, #0095F6);
 +    border-radius: 12px;
 +    padding: 12px 18px;
-    font-size: 13px;
-    font-weight: 600;
+     font-size: 13px;
+     font-weight: 600;
 -    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 +    max-width: 340px;
 +    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
