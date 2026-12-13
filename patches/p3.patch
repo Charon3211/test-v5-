@@ -1,0 +1,82 @@
+From f36dd41c0770c3681b1c58613a57820a7d5c9f30 Mon Sep 17 00:00:00 2001
+From: Charon3211 <267023746+Charon3211@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 18:00:15 +0000
+Subject: [PATCH 3/4] build(appimage): embed gh-releases-zsync update info and
+ ship .zsync
+
+package.sh now accepts an optional update-info string (or
+$UPDATE_INFORMATION) and forwards it to appimagetool, which embeds it
+in the AppImage and emits a companion .zsync file. Tag builds pass a
+gh-releases-zsync channel for the latest GitHub Release so AppImageUpdate,
+GearLever, and similar tools can perform delta updates. The workflow
+uploads the .zsync next to the AppImage and its .sha256.
+
+Refs #11
+---
+ .github/workflows/release.yml |  7 ++++++-
+ packaging/appimage/package.sh | 17 ++++++++++++++---
+ 2 files changed, 20 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index f578df5..7147dbd 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -54,9 +54,13 @@ jobs:
+       - name: Package AppImage
+         env:
+           TAG: ${{ github.ref_type == 'tag' && github.ref_name || github.run_number }}
++          # gh-releases-zsync channel consumed by AppImageUpdate / GearLever for
++          # delta updates against the latest GitHub Release (issue #11).
++          # Only embedded on tag builds; PR artifacts stay metadata-free.
++          UPDATE_INFO: ${{ github.ref_type == 'tag' && 'gh-releases-zsync|lucasapolinarioo|instafast-plus|latest|instafast-plus-v*-linux-x86_64.AppImage' || '' }}
+         run: |
+           APPIMAGE="instafast-plus-${TAG}-linux-x86_64.AppImage"
+-          bash packaging/appimage/package.sh target/release/instafast-plus "dist/${APPIMAGE}"
++          bash packaging/appimage/package.sh target/release/instafast-plus "dist/${APPIMAGE}" "${UPDATE_INFO}"
+           (cd dist && sha256sum "${APPIMAGE}" > "${APPIMAGE}.sha256")
+ 
+       - uses: actions/upload-artifact@v4
+@@ -65,6 +69,7 @@ jobs:
+           path: |
+             dist/*.tar.gz
+             dist/*.AppImage
++            dist/*.zsync
+             dist/*.sha256
+ 
+   build-windows:
+diff --git a/packaging/appimage/package.sh b/packaging/appimage/package.sh
+index fe32193..e0c1a4c 100755
+--- a/packaging/appimage/package.sh
++++ b/packaging/appimage/package.sh
+@@ -1,8 +1,14 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+ 
+-binary=${1:?usage: package.sh <binary> <output-appimage>}
+-output=${2:?usage: package.sh <binary> <output-appimage>}
++binary=${1:?usage: package.sh <binary> <output-appimage> [update-info]}
++output=${2:?usage: package.sh <binary> <output-appimage> [update-info]}
++# Optional AppImage update information (e.g. a gh-releases-zsync channel). When
++# provided (or inherited from $UPDATE_INFORMATION), appimagetool embeds it in
++# the AppImage and emits a companion .zsync file next to the output so tools
++# like AppImageUpdate, GearLever, and appimagetool --update can do delta
++# updates against GitHub Releases.
++update_info=${3:-${UPDATE_INFORMATION:-}}
+ 
+ if [[ ! -x "$binary" ]]; then
+   echo "error: binary not found or not executable: $binary" >&2
+@@ -46,5 +52,10 @@ if ! command -v "$appimagetool" >/dev/null 2>&1; then
+ fi
+ 
+ mkdir -p "$(dirname "$output")"
+-APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 "$appimagetool" --no-appstream "$appdir" "$output"
++if [[ -n "$update_info" ]]; then
++  UPDATE_INFORMATION="$update_info" APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 \
++    "$appimagetool" --no-appstream "$appdir" "$output"
++else
++  APPIMAGE_EXTRACT_AND_RUN=1 ARCH=x86_64 "$appimagetool" --no-appstream "$appdir" "$output"
++fi
+ chmod 755 "$output"
+-- 
+2.47.3
+
