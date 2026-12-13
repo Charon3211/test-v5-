@@ -1,0 +1,249 @@
+From b025ad2b729063220f64f62140cd2ca31d1c115e Mon Sep 17 00:00:00 2001
+From: Charon3211 <267023746+Charon3211@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 18:00:15 +0000
+Subject: [PATCH 2/4] feat(desktop): advanced pop-up notifications and theme
+ picker
+
+- Windows/macOS: the shell previously never rendered state.toast, so
+  every in-app toast was silently dropped. It now shows an animated
+  pop-up notification card (ghost icon, accent border, gradient
+  progress bar, dismiss button, auto-hide) fed by the existing
+  extra.toast field, with no Rust-JS contract change beyond it.
+- Windows/macOS: new full theme picker in Settings (set_theme IPC
+  action, validated against BUILTIN_THEME_IDS) so all built-in themes,
+  including Bubblegum Pink, apply live to the Instagram page.
+- All platforms: upgraded the in-page .if-toast-banner (accent left
+  border, rounded corners, deeper shadow, slide-in animation).
+- Desktop notifications now use the branded InstaFast Plus icon
+  instead of the generic 'camera-photo'.
+---
+ src/ui/desktop.html | 106 +++++++++++++++++++++++++++++++++++++++++++
+ src/ui/desktop.rs   |  22 +++++++++
+ src/vault/notify.rs |   5 ++-
+ 3 files changed, 132 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/desktop.html b/src/ui/desktop.html
+index b980b0c..f9c9aa0 100644
+--- a/src/ui/desktop.html
++++ b/src/ui/desktop.html
+@@ -218,6 +218,57 @@
+   }
+   #error { color: var(--danger); margin: 0 0 12px; font-weight: 600; }
+   #pattern { color: var(--text-2); font-size: 12.5px; }
++
++  /* Advanced pop-up notification card fed by state.toast */
++  #if-toast-card {
++    position: fixed;
++    right: 18px;
++    bottom: 18px;
++    z-index: 60;
++    display: flex;
++    align-items: center;
++    gap: 10px;
++    max-width: 360px;
++    padding: 12px 12px 14px 14px;
++    background: var(--surface-2);
++    border: 1px solid var(--border);
++    border-left: 3px solid var(--accent);
++    border-radius: 12px;
++    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
++    overflow: hidden;
++  }
++  #if-toast-card.if-toast-show { animation: if-toast-in 220ms ease-out; }
++  #if-toast-card.if-toast-show #if-toast-bar { animation: if-toast-bar 3800ms linear forwards; }
++  #if-toast-card.if-toast-leaving {
++    opacity: 0;
++    transform: translateY(10px);
++    transition: opacity 200ms ease-in, transform 200ms ease-in;
++  }
++  @keyframes if-toast-in {
++    from { opacity: 0; transform: translateY(14px) scale(0.98); }
++    to { opacity: 1; transform: translateY(0) scale(1); }
++  }
++  @keyframes if-toast-bar {
++    from { transform: scaleX(1); }
++    to { transform: scaleX(0); }
++  }
++  #if-toast-icon { display: inline-flex; color: var(--accent); flex-shrink: 0; }
++  #if-toast-icon svg { width: 18px; height: 18px; }
++  #if-toast-text { font-size: 13px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
++  #if-toast-close {
++    border: none; background: transparent; color: var(--text-muted);
++    width: 24px; height: 24px; border-radius: 6px; cursor: pointer;
++    display: inline-flex; align-items: center; justify-content: center;
++    padding: 0; flex-shrink: 0; font-size: 12px; line-height: 1;
++  }
++  #if-toast-close:hover { background: var(--surface-hover); color: var(--text); }
++  #if-toast-bar {
++    position: absolute;
++    left: 0; right: 0; bottom: 0;
++    height: 2px;
++    background: var(--ig-grad);
++    transform-origin: left;
++  }
+ </style>
+ 
+ <aside class="if-rail" id="rail">
+@@ -520,6 +571,22 @@
+            </select>
+          </label>
+        </section>
++      <section class="if-sec">
++        <h2 data-label="Tema|Theme"></h2>
++        <label><span data-label="Tema da interface (aplicado ao Instagram na hora)|Interface theme (applies to Instagram live)"></span>
++          <select id="theme-select">
++            <option value="instagram_dark" data-label="Instagram Escuro (Padrão)|Instagram Dark (Default)"></option>
++            <option value="instagram_light" data-label="Instagram Claro|Instagram Light"></option>
++            <option value="amoled" data-label="AMOLED Preto Puro|Pure Black AMOLED"></option>
++            <option value="amoled_crimson" data-label="AMOLED Crimson (ZapFast)|AMOLED Crimson (ZapFast)"></option>
++            <option value="sunset" data-label="Sunset Gradiente|Sunset Gradient"></option>
++            <option value="ocean" data-label="Ocean Azul|Ocean Blue"></option>
++            <option value="nord" data-label="Nord|Nord"></option>
++            <option value="pink" data-label="Rosa Bubblegum|Bubblegum Pink"></option>
++            <option value="custom" data-label="Personalizado|Custom"></option>
++          </select>
++        </label>
++      </section>
+       <section id="privacy-section" class="if-sec">
+        <h2 data-label="Modo fantasma e anúncios|Ghost Mode and ads"></h2>
+        <p id="safe-mode" data-label="Modo seguro ativo. Reinicie sem --safe-mode para aplicar estes filtros.|Safe mode is active. Restart without --safe-mode to apply these filters." hidden></p>
+@@ -614,6 +681,15 @@
+   </div>
+ </main>
+ 
++<div id="if-toast-card" hidden role="status" aria-live="polite">
++  <span id="if-toast-icon">
++    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c-4.2 0-7.2 3.1-7.2 7.4v9.6l2.4-1.8 2.4 1.8 2.4-1.8 2.4 1.8 2.4-1.8 2.4 1.8v-9.6c0-4.3-3-7.4-7.2-7.4Z"/><circle cx="9.6" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.4" cy="10.5" r="1" fill="currentColor" stroke="none"/></svg>
++  </span>
++  <span id="if-toast-text"></span>
++  <button type="button" id="if-toast-close" aria-label="Dismiss">✕</button>
++  <span id="if-toast-bar" aria-hidden="true"></span>
++</div>
++
+ <script>
+   const el = id => document.getElementById(id);
+   const send = (action, fields = {}) => window.ipc.postMessage(JSON.stringify({ action, ...fields }));
+@@ -667,6 +743,31 @@
+   }));
+   form('tray', 'tray_settings', data => ({ close_to_tray: !!data.close, start_minimized_to_tray: !!data.start }));
+   el('language-select').onchange = event => send('set_language', { language: event.target.value });
++  el('theme-select').onchange = event => send('set_theme', { theme_id: event.target.value });
++  el('if-toast-close').onclick = hideToastCard;
++  let toastShownText = null;
++  let toastTimer = null;
++  function hideToastCard() {
++    const card = el('if-toast-card');
++    clearTimeout(toastTimer);
++    if (card.hidden) return;
++    card.classList.remove('if-toast-show');
++    card.classList.add('if-toast-leaving');
++    toastTimer = setTimeout(() => {
++      card.hidden = true;
++      card.classList.remove('if-toast-leaving');
++    }, 240);
++  }
++  function showToastCard(text) {
++    const card = el('if-toast-card');
++    clearTimeout(toastTimer);
++    card.classList.remove('if-toast-show', 'if-toast-leaving');
++    el('if-toast-text').textContent = text;
++    card.hidden = false;
++    void card.offsetWidth; // restart entry + progress-bar animations
++    card.classList.add('if-toast-show');
++    toastTimer = setTimeout(hideToastCard, 3800);
++  }
+   el('disable').onclick = () => {
+     const current = el('lock-settings').elements.current;
+     send('disable_lock', { current: current.value });
+@@ -700,6 +801,7 @@
+     }
+     el('settings').hidden = !state.panel || state.locked || showUpdate || state.downloadsOpen || !!state.auxPanel;
+     el('language-select').value = state.lang;
++    el('theme-select').value = state.themeId || 'instagram_dark';
+     el('mark-read').hidden = !state.manualRead;
+     el('demo-pill').hidden = !state.demo;
+     el('ghost-btn').classList.toggle('ghost-on', !!state.ghostActive);
+@@ -960,6 +1062,10 @@
+       el('tray').elements.close.checked = state.closeToTray;
+       el('tray').elements.start.checked = state.startInTray;
+     }
++    if (state.toast && state.toast !== toastShownText) {
++      toastShownText = state.toast;
++      showToastCard(state.toast);
++    }
+     previous = state;
+   }
+ </script>
+diff --git a/src/ui/desktop.rs b/src/ui/desktop.rs
+index 8ae51ff..1686e26 100644
+--- a/src/ui/desktop.rs
++++ b/src/ui/desktop.rs
+@@ -219,6 +219,9 @@ enum Action {
+     SetLanguage {
+         language: String,
+     },
++    SetTheme {
++        theme_id: String,
++    },
+     InstallUpdate,
+     DismissUpdate,
+     SyncTargetFollowers {
+@@ -908,6 +911,23 @@ pub fn run(mut options: LaunchOptions) -> anyhow::Result<()> {
+                             );
+                         })
+                     }
++                    Action::SetTheme { theme_id } if !lock.is_locked() => {
++                        let candidate = theme_id.trim().to_owned();
++                        if crate::core::config::BUILTIN_THEME_IDS.contains(&candidate.as_str()) {
++                            let mut next = options.config.clone();
++                            next.theme_id = candidate;
++                            store.save(&next).map_err(anyhow::Error::from).map(|()| {
++                                options.config = next;
++                                dispatch_browser_config(
++                                    browser.as_ref(),
++                                    &extra.browser_nonce,
++                                    &options.config,
++                                );
++                            })
++                        } else {
++                            Ok(())
++                        }
++                    }
+                    Action::DismissUpdate if !lock.is_locked() => {
+                        extra.update_info = None;
+                        extra.update_installing = false;
+@@ -1236,6 +1256,7 @@ fn apply_action(
+         | Action::MuxAudio
+         | Action::CancelMedia { .. }
+         | Action::SetLanguage { .. }
++        | Action::SetTheme { .. }
+         | Action::InstallUpdate
+         | Action::DismissUpdate => (),
+         Action::SaveChatSecret {
+@@ -2861,6 +2882,7 @@ fn render_shell(
+            "error": extra.update_error,
+        })),
+        "closeToTray": config.close_to_tray, "startInTray": config.start_minimized_to_tray,
++       "themeId": config.theme_id,
+       "lang": if config.language == Language::En { "en" } else { "pt-BR" }
+    });
+    report(shell.evaluate_script(&format!("render({state})")));
+diff --git a/src/vault/notify.rs b/src/vault/notify.rs
+index 75eaf3f..5708875 100644
+--- a/src/vault/notify.rs
++++ b/src/vault/notify.rs
+@@ -376,7 +376,10 @@ fn build_notification(formatted: &FormattedNotification) -> Notification {
+    n.appname(APP_NOTIFICATION_NAME)
+        .summary(&formatted.title)
+        .body(&formatted.body)
+-        .icon("camera-photo")
++        // InstaFast Plus ships its own hicolor icon (SVG + 256px PNG) via the
++        // .desktop entry, AppImage, and AUR packages; fall back to the desktop
++        // portal's default icon when the lookups fail.
++        .icon("rocks.instafast.InstaFastPlus")
+        .timeout(Timeout::Milliseconds(5000));
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+-- 
+2.47.3
+
